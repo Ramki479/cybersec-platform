@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | CyberSec Coaching</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            margin-top: 100px;
+            padding: 2rem;
+        }
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 120px;
+            height: fit-content;
+        }
+        .profile-widget {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: rgba(0, 255, 204, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin: 0 auto 1rem;
+            border: 2px solid var(--primary-color);
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+        .nav-menu li {
+            margin-bottom: 0.5rem;
+        }
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .nav-menu a i {
+            margin-right: 15px;
+            width: 20px;
+        }
+        .nav-menu a:hover, .nav-menu a.active {
+            background: rgba(0, 255, 204, 0.1);
+            color: var(--primary-color);
+        }
+        .dashboard-content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-right: 1rem;
+            background: rgba(0, 255, 204, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .progress-list .course-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .course-info h4 {
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        .course-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        .course-action {
+            min-width: 150px;
+            text-align: right;
+        }
+        .cert-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.02));
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cert-card::before {
+            content: "\f0a3";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            font-size: 10rem;
+            color: rgba(255,215,0,0.05);
+            top: -20px;
+            right: -20px;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+    <header class="header" id="header" style="background-color: rgba(10, 14, 23, 0.98);">
+        <div class="container nav-inner">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-shield-halved"></i> Cyber<span>Sec</span>
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="module.html">Explore Modules</a>
+                <a href="#" id="logoutBtn" style="color: #ff3366;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </nav>
+            <button class="mobile-menu-toggle" id="mobile-toggle"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </header>
+
+    <div class="container dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar reveal-left">
+            <div class="profile-widget">
+                <div class="profile-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                <h3 style="margin-bottom: 5px;">Student Trainee</h3>
+                <p style="color: var(--primary-color); font-size: 0.9rem;">Pro Member</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="active"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fa-solid fa-book-open"></i> My Courses</a></li>
+                <li><a href="#"><i class="fa-solid fa-certificate"></i> Certificates</a></li>
+                <li><a href="#"><i class="fa-solid fa-bullseye"></i> Practice Labs</a></li>
+                <li><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+                <li><a href="#"><i class="fa-solid fa-headset"></i> Get Support</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <div class="dashboard-content-header reveal">
+                <div>
+                    <h2>Welcome to the Command Center</h2>
+                    <p style="color: var(--text-light);">Here's an overview of your training progress.</p>
+                </div>
+                <a href="module.html" class="btn btn-outline pulse-btn"><i class="fa-solid fa-magnifying-glass"></i> Find New Modules</a>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card reveal-up">
+                    <div class="stat-icon"><i class="fa-solid fa-bars-progress"></i></div>
+                    <div>
+                        <h3 style="font-size: 2rem; margin-bottom: 0;">2</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Active Courses</p>
+                    </div>
+                </div>
+                <div class="stat-card reveal-up" style="transition-delay: 100ms;">
+                    <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <h3 style="font-size: 2rem; margin-bottom: 0;">34</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Hours Logged</p>
+                    </div>
+                </div>
+                <div class="stat-card reveal-up" style="transition-delay: 200ms;">
+                    <div class="stat-icon" style="color: #ffcc00; background: rgba(255,204,0,0.1);"><i class="fa-solid fa-trophy"></i></div>
+                    <div>
+                        <h3 style="font-size: 2rem; margin-bottom: 0;">1</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Certifications</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mb-4 reveal">Continue Learning</h3>
+            <div class="progress-list">
+                <div class="course-item reveal-up">
+                    <div class="course-info">
+                        <h4><i class="fa-solid fa-user-ninja" style="color: var(--primary-color);"></i> Ethical Hacking Masterclass</h4>
+                        <div class="course-meta mt-2">Module 3: Exploitation Tactics</div>
+                        <div class="progress" style="background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; margin-top: 10px; width: 300px; max-width: 100%;">
+                            <div class="progress-bar" style="background: var(--primary-color); width: 45%; height: 100%; border-radius: 3px; box-shadow: 0 0 10px var(--primary-color);"></div>
+                        </div>
+                    </div>
+                    <div class="course-action">
+                        <span style="display: block; margin-bottom: 10px; font-weight: bold; color: var(--primary-color);">45% Complete</span>
+                        <a href="module.html" class="btn btn-primary" style="padding: 0.5rem 1.5rem;">Resume <i class="fa-solid fa-play ml-2"></i></a>
+                    </div>
+                </div>
+
+                <div class="course-item reveal-up" style="transition-delay: 100ms;">
+                    <div class="course-info">
+                        <h4><i class="fa-solid fa-key" style="color: var(--primary-color);"></i> Applied Cryptography</h4>
+                        <div class="course-meta mt-2">Module 1: Intro to Hashing</div>
+                        <div class="progress" style="background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; margin-top: 10px; width: 300px; max-width: 100%;">
+                            <div class="progress-bar" style="background: var(--primary-color); width: 10%; height: 100%; border-radius: 3px; box-shadow: 0 0 10px var(--primary-color);"></div>
+                        </div>
+                    </div>
+                    <div class="course-action">
+                        <span style="display: block; margin-bottom: 10px; font-weight: bold; color: var(--primary-color);">10% Complete</span>
+                        <a href="module.html" class="btn btn-outline" style="padding: 0.5rem 1.5rem;">Resume <i class="fa-solid fa-play ml-2"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mb-4 mt-5 reveal">Your Achievements</h3>
+            <div class="grid-container">
+                <div class="cert-card reveal-up">
+                    <div style="position: relative; z-index: 1;">
+                        <i class="fa-solid fa-medal" style="font-size: 3rem; color: #ffd700; margin-bottom: 1rem;"></i>
+                        <h4 style="color: #fff;">Network Recon Expert</h4>
+                        <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 1rem;">Awarded Dec 2025</p>
+                        <a href="#" class="btn btn-outline" style="padding: 0.4rem 1rem; border-color: #ffd700; color: #ffd700;">View Details</a>
+                    </div>
+                </div>
+                <div class="card reveal-up" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed var(--border-color); background: rgba(255,255,255,0.02);">
+                    <i class="fa-solid fa-lock" style="font-size: 2rem; color: var(--text-light); margin-bottom: 1rem;"></i>
+                    <h4 style="color: var(--text-light);">Complete Course for Next Badge</h4>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2026 CyberSec Coaching. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
