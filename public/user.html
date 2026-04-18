@@ -4,150 +4,423 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard | CyberSec Coaching</title>
+    <meta name="description" content="Your personalised CyberSec training dashboard – track courses, achievements and progress.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
+        /* ── Cross-platform CSS variable definitions ── */
+        :root {
+            --primary-color: #00ffcc;
+            --card-bg: rgba(17, 24, 39, 0.95);
+            --border-color: rgba(255,255,255,0.1);
+            --text-light: #94a3b8;
+            --text-color: #e2e8f0;
+        }
+
+        /* ════ Dashboard Layout ════ */
         .dashboard-layout {
             display: grid;
             grid-template-columns: 280px 1fr;
             gap: 2rem;
             margin-top: 100px;
             padding: 2rem;
+            min-height: calc(100vh - 100px);
+            align-items: start;
         }
-        @media (max-width: 900px) {
-            .dashboard-layout {
-                grid-template-columns: 1fr;
-            }
-        }
+
+        /* ── Sidebar ── */
         .sidebar {
             background: var(--card-bg);
-            border-radius: 12px;
-            padding: 2rem;
+            border-radius: 14px;
+            padding: 2rem 1.5rem;
             border: 1px solid var(--border-color);
+            position: -webkit-sticky;
             position: sticky;
-            top: 120px;
+            top: 100px;
+            height: -webkit-fit-content;
+            height: -moz-fit-content;
             height: fit-content;
+            -webkit-transition: -webkit-transform 0.3s ease;
+            transition: transform 0.3s ease;
         }
         .profile-widget {
             text-align: center;
             border-bottom: 1px solid var(--border-color);
-            padding-bottom: 2rem;
-            margin-bottom: 2rem;
+            padding-bottom: 1.8rem;
+            margin-bottom: 1.8rem;
         }
         .profile-avatar {
-            width: 100px;
-            height: 100px;
-            background: rgba(0, 255, 204, 0.1);
+            width: 90px; height: 90px;
+            background: rgba(0,255,204,0.1);
             border-radius: 50%;
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
             justify-content: center;
-            font-size: 2.5rem;
+            font-size: 2.2rem;
             color: var(--primary-color);
             margin: 0 auto 1rem;
             border: 2px solid var(--primary-color);
-        }
-        .nav-menu {
-            list-style: none;
-            padding: 0;
-        }
-        .nav-menu li {
-            margin-bottom: 0.5rem;
-        }
-        .nav-menu a {
-            display: flex;
-            align-items: center;
-            padding: 0.8rem 1rem;
-            color: var(--text-light);
-            text-decoration: none;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-        }
-        .nav-menu a i {
-            margin-right: 15px;
-            width: 20px;
-        }
-        .nav-menu a:hover, .nav-menu a.active {
-            background: rgba(0, 255, 204, 0.1);
-            color: var(--primary-color);
-        }
-        .dashboard-content-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-        .stat-card {
-            background: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-        }
-        .stat-icon {
-            font-size: 2.5rem;
-            color: var(--primary-color);
-            margin-right: 1rem;
-            background: rgba(0, 255, 204, 0.1);
-            padding: 15px;
-            border-radius: 12px;
-        }
-        .progress-list .course-item {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .course-info h4 {
-            margin-bottom: 5px;
-            font-size: 1.1rem;
-        }
-        .course-meta {
-            font-size: 0.85rem;
-            color: var(--text-light);
-        }
-        .course-action {
-            min-width: 150px;
-            text-align: right;
-        }
-        .cert-card {
-            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.02));
-            border: 1px solid rgba(255,215,0,0.3);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            position: relative;
+            box-shadow: 0 0 20px rgba(0,255,204,0.2);
             overflow: hidden;
         }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem; margin-bottom: 4px; color: #fff;
+        }
+        .profile-role {
+            color: var(--primary-color);
+            font-size: 0.82rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+        }
+        .profile-email { margin-top: 6px; font-size: 0.78rem; color: var(--text-light); word-break: break-all; }
+        .profile-joined {
+            display: inline-block; margin-top: 10px;
+            font-size: 0.75rem; color: var(--text-light);
+            background: rgba(255,255,255,0.04); padding: 3px 10px; border-radius: 20px;
+        }
+
+        /* ── Sidebar nav ── */
+        .nav-menu { list-style: none; padding: 0; margin: 0; }
+        .nav-menu li { margin-bottom: 2px; }
+        .nav-menu a {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            padding: 0.85rem 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            -webkit-transition: all 0.25s ease; transition: all 0.25s ease;
+            gap: 14px;
+            min-height: 44px; /* touch-friendly */
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-menu a i { width: 18px; text-align: center; -ms-flex-negative: 0; flex-shrink: 0; }
+        .nav-menu a:hover, .nav-menu a.active {
+            background: rgba(0,255,204,0.1);
+            color: var(--primary-color);
+        }
+        .nav-menu a.active { font-weight: 600; }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--primary-color); color: #000;
+            font-size: 0.7rem; font-weight: 700;
+            padding: 2px 8px; border-radius: 20px;
+        }
+
+        /* ── Mobile sidebar & overlay ── */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            bottom: 1.5rem; right: 1.5rem;
+            bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+            right: calc(1.5rem + env(safe-area-inset-right, 0px));
+            width: 52px; height: 52px;
+            background: var(--primary-color);
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 200;
+            box-shadow: 0 4px 20px rgba(0,255,204,0.4);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 150;
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+        }
+
+        /* ════ Main content ════ */
+        .dashboard-content { min-width: 0; }
+        .content-header {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start;
+            -ms-flex-wrap: wrap; flex-wrap: wrap;
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .greeting-text h2 { font-size: 1.5rem; margin-bottom: 4px; }
+        .greeting-text p  { color: var(--text-light); font-size: 0.9rem; }
+
+        .content-panel { display: none; }
+        .content-panel.active { display: block; }
+
+        /* ── Stats ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.2rem; margin-bottom: 2.5rem;
+        }
+        .stat-card {
+            background: var(--card-bg); padding: 1.4rem;
+            border-radius: 12px; border: 1px solid var(--border-color);
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 1rem;
+            -webkit-transition: border-color 0.3s ease, -webkit-transform 0.2s ease;
+            transition: border-color 0.3s ease, transform 0.2s ease;
+        }
+        .stat-card:hover { border-color: rgba(0,255,204,0.4); -webkit-transform: translateY(-2px); transform: translateY(-2px); }
+        .stat-icon {
+            font-size: 1.8rem; color: var(--primary-color);
+            background: rgba(0,255,204,0.1);
+            padding: 14px; border-radius: 10px; -ms-flex-negative: 0; flex-shrink: 0;
+        }
+        .stat-value { font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 2px; color: #fff; }
+        .stat-label { font-size: 0.82rem; color: var(--text-light); }
+
+        .section-title {
+            font-size: 1.1rem; font-weight: 700;
+            margin-bottom: 1.2rem; color: #fff;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 8px;
+        }
+        .section-title i { color: var(--primary-color); }
+
+        /* ── Course cards ── */
+        .course-item {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            gap: 1rem; -ms-flex-wrap: wrap; flex-wrap: wrap;
+            -webkit-transition: border-color 0.3s ease; transition: border-color 0.3s ease;
+        }
+        .course-item:hover { border-color: rgba(0,255,204,0.3); }
+        .course-info { -webkit-box-flex: 1; -ms-flex: 1; flex: 1; min-width: 0; }
+        .course-info h4 { font-size: 1rem; margin-bottom: 5px; }
+        .course-meta { font-size: 0.82rem; color: var(--text-light); margin-bottom: 10px; }
+        .progress-bar-wrap {
+            background: rgba(255,255,255,0.08);
+            height: 6px; border-radius: 3px; overflow: hidden; max-width: 320px;
+        }
+        .progress-bar-fill {
+            height: 100%; border-radius: 3px;
+            background: var(--primary-color);
+            box-shadow: 0 0 8px var(--primary-color);
+            -webkit-transition: width 1s ease; transition: width 1s ease;
+        }
+        .course-action { text-align: right; -ms-flex-negative: 0; flex-shrink: 0; }
+        .progress-pct {
+            display: block; margin-bottom: 8px;
+            font-weight: 700; font-size: 0.9rem; color: var(--primary-color);
+        }
+
+        /* ── Certificates ── */
+        .certs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.2rem;
+        }
+        .cert-card {
+            background: -webkit-linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.02));
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.02));
+            border: 1px solid rgba(255,215,0,0.3); border-radius: 12px;
+            padding: 1.5rem; text-align: center;
+            position: relative; overflow: hidden;
+            -webkit-transition: -webkit-transform 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .cert-card:hover { -webkit-transform: translateY(-3px); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,215,0,0.15); }
         .cert-card::before {
-            content: "\f0a3";
-            font-family: "Font Awesome 6 Free";
-            font-weight: 900;
-            position: absolute;
-            font-size: 10rem;
+            content: "\f0a3"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+            position: absolute; font-size: 9rem;
             color: rgba(255,215,0,0.05);
-            top: -20px;
-            right: -20px;
-            z-index: 0;
+            top: -20px; right: -20px; z-index: 0; pointer-events: none;
+        }
+        .cert-inner { position: relative; z-index: 1; }
+        .cert-locked {
+            border: 1px dashed var(--border-color);
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px; padding: 1.5rem; text-align: center;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-orient: vertical; -webkit-box-direction: normal;
+            -ms-flex-direction: column; flex-direction: column;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            gap: 0.6rem; color: var(--text-light);
+        }
+
+        /* ── Settings ── */
+        .settings-section { margin-bottom: 2rem; }
+        .settings-section h4 {
+            font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em;
+            color: var(--text-light); margin-bottom: 1rem;
+            padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color);
+        }
+        .settings-field { margin-bottom: 1.2rem; }
+        .settings-field label { display: block; font-size: 0.85rem; color: var(--text-light); margin-bottom: 6px; }
+        .settings-input {
+            width: 100%; padding: 0.8rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            -webkit-box-sizing: border-box; box-sizing: border-box;
+            -webkit-transition: border-color 0.3s; transition: border-color 0.3s;
+            /* iOS font size fix – prevents auto-zoom */
+            font-size: 16px;
+        }
+        .settings-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0,255,204,0.08);
+        }
+        .settings-row {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            padding: 0.9rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .toggle-switch { position: relative; width: 46px; height: 24px; -ms-flex-negative: 0; flex-shrink: 0; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .toggle-slider {
+            position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+            background: rgba(255,255,255,0.15); border-radius: 24px; cursor: pointer;
+            -webkit-transition: background 0.3s; transition: background 0.3s;
+        }
+        .toggle-slider::before {
+            content: ''; position: absolute;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #fff; top: 3px; left: 3px;
+            -webkit-transition: -webkit-transform 0.3s; transition: transform 0.3s;
+        }
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary-color); }
+        .toggle-switch input:checked + .toggle-slider::before { -webkit-transform: translateX(22px); transform: translateX(22px); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 2rem; right: 2rem;
+            bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+            right: calc(1rem + env(safe-area-inset-right, 0px));
+            background: #0d1220;
+            border: 1px solid rgba(0,255,204,0.4);
+            color: var(--primary-color);
+            padding: 0.8rem 1.4rem; border-radius: 10px;
+            font-size: 0.88rem; z-index: 2000;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            max-width: calc(100vw - 2rem);
+            -webkit-transform: translateY(60px); transform: translateY(60px);
+            opacity: 0;
+            -webkit-transition: -webkit-transform 0.4s ease, opacity 0.4s ease;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            pointer-events: none;
+        }
+        .toast.show { -webkit-transform: translateY(0); transform: translateY(0); opacity: 1; }
+
+        /* ── Utility ── */
+        .mt-5 { margin-top: 3rem; }
+        .mb-4 { margin-bottom: 2rem; }
+
+        /* ════ Responsive ════ */
+
+        /* Tablet ≤ 1100px */
+        @media (max-width: 1100px) {
+            .dashboard-layout {
+                grid-template-columns: 240px 1fr;
+                gap: 1.5rem; padding: 1.5rem;
+            }
+        }
+
+        /* Tablet/Mobile ≤ 900px: off-canvas sidebar */
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                display: block;
+                margin-top: 72px;
+                padding: 1rem;
+            }
+            .sidebar {
+                position: fixed;
+                top: 0; left: 0;
+                /* 85vw but never wider than 300px */
+                width: 280px;
+                width: clamp(260px, 80vw, 300px);
+                height: 100vh;
+                height: 100dvh; /* dynamic viewport height for mobile browsers */
+                z-index: 160; border-radius: 0;
+                -webkit-transform: translateX(-100%);
+                transform: translateX(-100%);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-top: 5rem;
+                padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+                -webkit-transition: -webkit-transform 0.3s ease;
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                -webkit-transform: translateX(0);
+                transform: translateX(0);
+            }
+            .sidebar-overlay.open { display: block; }
+            .sidebar-toggle {
+                display: -webkit-inline-box;
+                display: -ms-inline-flexbox;
+                display: inline-flex;
+                -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+                -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            }
+        }
+
+        /* Mobile ≤ 600px */
+        @media (max-width: 600px) {
+            .dashboard-layout { padding: 0.75rem; }
+            .greeting-text h2 { font-size: 1.1rem; }
+            .greeting-text p { font-size: 0.8rem; }
+            .content-header {
+                -webkit-box-orient: vertical; -webkit-box-direction: normal;
+                -ms-flex-direction: column; flex-direction: column;
+                -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start;
+            }
+            .course-item {
+                -webkit-box-orient: vertical; -webkit-box-direction: normal;
+                -ms-flex-direction: column; flex-direction: column;
+                -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start;
+                gap: 1rem;
+            }
+            .course-action { text-align: left; width: 100%; }
+            .progress-bar-wrap { max-width: 100%; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .certs-grid { grid-template-columns: 1fr; }
+            .settings-row {
+                -webkit-box-orient: vertical; -webkit-box-direction: normal;
+                -ms-flex-direction: column; flex-direction: column;
+                -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start;
+                gap: 0.6rem;
+            }
+            .stat-icon { padding: 10px; font-size: 1.4rem; }
+            .stat-value { font-size: 1.5rem; }
+        }
+
+        /* Very small ≤ 380px */
+        @media (max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .dashboard-layout { padding: 0.5rem; }
         }
     </style>
 </head>
 <body>
-    <header class="header" id="header" style="background-color: rgba(10, 14, 23, 0.98);">
+    <!-- ── Header ── -->
+    <header class="header" id="header" style="background-color: rgba(10,14,23,0.98);">
         <div class="container nav-inner">
             <a href="index.html" class="logo">
                 <i class="fa-solid fa-shield-halved"></i> Cyber<span>Sec</span>
@@ -155,111 +428,230 @@
             <nav class="nav-links" id="nav-links">
                 <a href="index.html">Home</a>
                 <a href="module.html">Explore Modules</a>
-                <a href="#" id="logoutBtn" style="color: #ff3366;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                <a href="#" id="logoutBtn" style="color: #ff3366;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
             </nav>
             <button class="mobile-menu-toggle" id="mobile-toggle"><i class="fa-solid fa-bars"></i></button>
         </div>
     </header>
 
+    <!-- ── Sidebar overlay for mobile ── -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ── Mobile sidebar toggle (floating) ── -->
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Open navigation menu">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
     <div class="container dashboard-layout">
-        <!-- Sidebar -->
-        <aside class="sidebar reveal-left">
+
+        <!-- ═══════ Sidebar ═══════ -->
+        <aside class="sidebar" id="sidebar">
             <div class="profile-widget">
-                <div class="profile-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
-                <h3 style="margin-bottom: 5px;">Student Trainee</h3>
-                <p style="color: var(--primary-color); font-size: 0.9rem;">Pro Member</p>
+                <div class="profile-avatar" id="profileAvatar">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                </div>
+                <p class="profile-name" id="sidebarName">Loading…</p>
+                <p class="profile-role" id="sidebarRole">Member</p>
+                <p class="profile-email" id="sidebarEmail"></p>
+                <span class="profile-joined" id="sidebarJoined"></span>
             </div>
-            <ul class="nav-menu">
-                <li><a href="#" class="active"><i class="fa-solid fa-house"></i> Dashboard</a></li>
-                <li><a href="#"><i class="fa-solid fa-book-open"></i> My Courses</a></li>
-                <li><a href="#"><i class="fa-solid fa-certificate"></i> Certificates</a></li>
-                <li><a href="#"><i class="fa-solid fa-bullseye"></i> Practice Labs</a></li>
-                <li><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
-                <li><a href="#"><i class="fa-solid fa-headset"></i> Get Support</a></li>
+
+            <ul class="nav-menu" id="sidebar-nav">
+                <li>
+                    <a href="#" class="active" data-panel="panel-overview" onclick="switchPanel('panel-overview', this)">
+                        <i class="fa-solid fa-house"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-panel="panel-courses" onclick="switchPanel('panel-courses', this)">
+                        <i class="fa-solid fa-book-open"></i> My Courses
+                        <span class="nav-badge" id="badge-courses">2</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-panel="panel-certs" onclick="switchPanel('panel-certs', this)">
+                        <i class="fa-solid fa-certificate"></i> Certificates
+                        <span class="nav-badge" id="badge-certs">1</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="module.html" data-panel="">
+                        <i class="fa-solid fa-bullseye"></i> Practice Labs
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-panel="panel-settings" onclick="switchPanel('panel-settings', this)">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </a>
+                </li>
+                <li>
+                    <a href="mailto:support@cyberseccoaching.com">
+                        <i class="fa-solid fa-headset"></i> Get Support
+                    </a>
+                </li>
             </ul>
         </aside>
 
-        <!-- Main Content -->
+        <!-- ═══════ Main content ═══════ -->
         <main class="dashboard-content">
-            <div class="dashboard-content-header reveal">
-                <div>
-                    <h2>Welcome to the Command Center</h2>
-                    <p style="color: var(--text-light);">Here's an overview of your training progress.</p>
+
+            <!-- Content header -->
+            <div class="content-header reveal">
+                <div class="greeting-text">
+                    <h2 id="greetingMsg">Welcome back!</h2>
+                    <p id="greetingDate"></p>
                 </div>
-                <a href="module.html" class="btn btn-outline pulse-btn"><i class="fa-solid fa-magnifying-glass"></i> Find New Modules</a>
+                <a href="module.html" class="btn btn-outline pulse-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Find New Modules
+                </a>
             </div>
 
-            <!-- Stats -->
-            <div class="stats-grid">
-                <div class="stat-card reveal-up">
-                    <div class="stat-icon"><i class="fa-solid fa-bars-progress"></i></div>
-                    <div>
-                        <h3 style="font-size: 2rem; margin-bottom: 0;">2</h3>
-                        <p style="color: var(--text-light); font-size: 0.9rem;">Active Courses</p>
-                    </div>
-                </div>
-                <div class="stat-card reveal-up" style="transition-delay: 100ms;">
-                    <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
-                    <div>
-                        <h3 style="font-size: 2rem; margin-bottom: 0;">34</h3>
-                        <p style="color: var(--text-light); font-size: 0.9rem;">Hours Logged</p>
-                    </div>
-                </div>
-                <div class="stat-card reveal-up" style="transition-delay: 200ms;">
-                    <div class="stat-icon" style="color: #ffcc00; background: rgba(255,204,0,0.1);"><i class="fa-solid fa-trophy"></i></div>
-                    <div>
-                        <h3 style="font-size: 2rem; margin-bottom: 0;">1</h3>
-                        <p style="color: var(--text-light); font-size: 0.9rem;">Certifications</p>
-                    </div>
-                </div>
-            </div>
+            <!-- ══════════════════════════
+                 Panel: Overview
+            ══════════════════════════ -->
+            <div class="content-panel active" id="panel-overview">
 
-            <h3 class="mb-4 reveal">Continue Learning</h3>
-            <div class="progress-list">
-                <div class="course-item reveal-up">
-                    <div class="course-info">
-                        <h4><i class="fa-solid fa-user-ninja" style="color: var(--primary-color);"></i> Ethical Hacking Masterclass</h4>
-                        <div class="course-meta mt-2">Module 3: Exploitation Tactics</div>
-                        <div class="progress" style="background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; margin-top: 10px; width: 300px; max-width: 100%;">
-                            <div class="progress-bar" style="background: var(--primary-color); width: 45%; height: 100%; border-radius: 3px; box-shadow: 0 0 10px var(--primary-color);"></div>
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card reveal-up">
+                        <div class="stat-icon"><i class="fa-solid fa-bars-progress"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-active-courses">—</div>
+                            <div class="stat-label">Active Courses</div>
                         </div>
                     </div>
-                    <div class="course-action">
-                        <span style="display: block; margin-bottom: 10px; font-weight: bold; color: var(--primary-color);">45% Complete</span>
-                        <a href="module.html" class="btn btn-primary" style="padding: 0.5rem 1.5rem;">Resume <i class="fa-solid fa-play ml-2"></i></a>
-                    </div>
-                </div>
-
-                <div class="course-item reveal-up" style="transition-delay: 100ms;">
-                    <div class="course-info">
-                        <h4><i class="fa-solid fa-key" style="color: var(--primary-color);"></i> Applied Cryptography</h4>
-                        <div class="course-meta mt-2">Module 1: Intro to Hashing</div>
-                        <div class="progress" style="background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; margin-top: 10px; width: 300px; max-width: 100%;">
-                            <div class="progress-bar" style="background: var(--primary-color); width: 10%; height: 100%; border-radius: 3px; box-shadow: 0 0 10px var(--primary-color);"></div>
+                    <div class="stat-card reveal-up" style="transition-delay:80ms;">
+                        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-hours">—</div>
+                            <div class="stat-label">Hours Logged</div>
                         </div>
                     </div>
-                    <div class="course-action">
-                        <span style="display: block; margin-bottom: 10px; font-weight: bold; color: var(--primary-color);">10% Complete</span>
-                        <a href="module.html" class="btn btn-outline" style="padding: 0.5rem 1.5rem;">Resume <i class="fa-solid fa-play ml-2"></i></a>
+                    <div class="stat-card reveal-up" style="transition-delay:160ms;">
+                        <div class="stat-icon" style="color:#ffcc00;background:rgba(255,204,0,0.1);">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="stat-certs">—</div>
+                            <div class="stat-label">Certifications</div>
+                        </div>
                     </div>
+                    <div class="stat-card reveal-up" style="transition-delay:240ms;">
+                        <div class="stat-icon" style="color:#a78bfa;background:rgba(167,139,250,0.1);">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="stat-streak">—</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent courses -->
+                <p class="section-title reveal">
+                    <i class="fa-solid fa-play-circle"></i> Continue Learning
+                </p>
+                <div class="progress-list" id="overview-courses"></div>
+
+                <!-- Quick achievements -->
+                <p class="section-title mt-5 reveal">
+                    <i class="fa-solid fa-medal"></i> Recent Achievements
+                </p>
+                <div class="certs-grid" id="overview-certs"></div>
+            </div>
+
+            <!-- ══════════════════════════
+                 Panel: My Courses
+            ══════════════════════════ -->
+            <div class="content-panel" id="panel-courses">
+                <p class="section-title">
+                    <i class="fa-solid fa-book-open"></i> All Enrolled Courses
+                </p>
+                <div class="progress-list" id="all-courses"></div>
+            </div>
+
+            <!-- ══════════════════════════
+                 Panel: Certificates
+            ══════════════════════════ -->
+            <div class="content-panel" id="panel-certs">
+                <p class="section-title">
+                    <i class="fa-solid fa-certificate"></i> Your Certificates &amp; Badges
+                </p>
+                <div class="certs-grid" id="all-certs"></div>
+            </div>
+
+            <!-- ══════════════════════════
+                 Panel: Settings
+            ══════════════════════════ -->
+            <div class="content-panel" id="panel-settings">
+                <p class="section-title">
+                    <i class="fa-solid fa-gear"></i> Account Settings
+                </p>
+
+                <div class="settings-section">
+                    <h4>Profile Information</h4>
+                    <div class="settings-field">
+                        <label for="set-name">Full Name</label>
+                        <input type="text" id="set-name" class="settings-input" placeholder="Your name">
+                    </div>
+                    <div class="settings-field">
+                        <label for="set-email">Email Address</label>
+                        <input type="email" id="set-email" class="settings-input" placeholder="your@email.com">
+                    </div>
+                    <div class="settings-field">
+                        <label for="set-username">Username</label>
+                        <input type="text" id="set-username" class="settings-input" placeholder="username">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()" style="margin-top:0.5rem;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                    </button>
+                </div>
+
+                <div class="settings-section">
+                    <h4>Notifications</h4>
+                    <div class="settings-row">
+                        <div>
+                            <div style="font-size:0.9rem;color:#fff;">Email Notifications</div>
+                            <div style="font-size:0.78rem;color:var(--text-light);">Receive course updates via email</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notif-email" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div style="font-size:0.9rem;color:#fff;">Learning Reminders</div>
+                            <div style="font-size:0.78rem;color:var(--text-light);">Daily streak reminders</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notif-reminder" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div style="font-size:0.9rem;color:#fff;">New Module Alerts</div>
+                            <div style="font-size:0.78rem;color:var(--text-light);">Get notified when new content drops</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notif-modules">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h4>Danger Zone</h4>
+                    <button id="settingsLogoutBtn" class="btn"
+                            style="background:rgba(255,51,102,0.15);color:#ff3366;border:1px solid rgba(255,51,102,0.3);min-height:44px;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout of Account
+                    </button>
                 </div>
             </div>
 
-            <h3 class="mb-4 mt-5 reveal">Your Achievements</h3>
-            <div class="grid-container">
-                <div class="cert-card reveal-up">
-                    <div style="position: relative; z-index: 1;">
-                        <i class="fa-solid fa-medal" style="font-size: 3rem; color: #ffd700; margin-bottom: 1rem;"></i>
-                        <h4 style="color: #fff;">Network Recon Expert</h4>
-                        <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 1rem;">Awarded Dec 2025</p>
-                        <a href="#" class="btn btn-outline" style="padding: 0.4rem 1rem; border-color: #ffd700; color: #ffd700;">View Details</a>
-                    </div>
-                </div>
-                <div class="card reveal-up" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed var(--border-color); background: rgba(255,255,255,0.02);">
-                    <i class="fa-solid fa-lock" style="font-size: 2rem; color: var(--text-light); margin-bottom: 1rem;"></i>
-                    <h4 style="color: var(--text-light);">Complete Course for Next Badge</h4>
-                </div>
-            </div>
         </main>
     </div>
 
@@ -269,6 +661,280 @@
         </div>
     </footer>
 
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
     <script src="script.js"></script>
+    <script>
+    /* ════════════════════════════════════════
+       Dynamic User Dashboard
+    ════════════════════════════════════════ */
+
+    /* ── Course data  (can be replaced with real API call) ── */
+    const COURSES = [
+        {
+            id: 'c1',
+            title: 'Ethical Hacking Masterclass',
+            icon: 'fa-user-ninja',
+            currentModule: 'Module 3: Exploitation Tactics',
+            progress: 45,
+            enrolled: true
+        },
+        {
+            id: 'c2',
+            title: 'Applied Cryptography',
+            icon: 'fa-key',
+            currentModule: 'Module 1: Intro to Hashing',
+            progress: 10,
+            enrolled: true
+        },
+        {
+            id: 'c3',
+            title: 'SOC Analyst Bootcamp',
+            icon: 'fa-shield-halved',
+            currentModule: 'Not started',
+            progress: 0,
+            enrolled: false
+        }
+    ];
+
+    const CERTS = [
+        {
+            title: 'Network Recon Expert',
+            icon: 'fa-medal',
+            date: 'Dec 2025',
+            locked: false
+        },
+        {
+            title: 'Complete a Course for Next Badge',
+            icon: 'fa-lock',
+            date: '',
+            locked: true
+        }
+    ];
+
+    /* ── Greeting and date ── */
+    function getGreeting() {
+        const h = new Date().getHours();
+        if (h < 12) return 'Good morning';
+        if (h < 18) return 'Good afternoon';
+        return 'Good evening';
+    }
+
+    /* ── Load user data from localStorage (set on login) ── */
+    function loadUserProfile() {
+        const username  = localStorage.getItem('username')  || 'Trainee';
+        const email     = localStorage.getItem('userEmail') || '';
+        const name      = localStorage.getItem('userName')  || username;
+        const role      = localStorage.getItem('role')      || 'user';
+        const joined    = localStorage.getItem('joinedDate');
+
+        if (!joined) {
+            localStorage.setItem('joinedDate', new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+        }
+
+        /* Display name: prefer full name > username */
+        const displayName = name !== username ? capitalise(name) : capitalise(username);
+
+        /* Sidebar */
+        document.getElementById('sidebarName').textContent  = displayName;
+        document.getElementById('sidebarRole').textContent  = role === 'admin' ? 'Administrator' : 'Pro Member';
+        document.getElementById('sidebarEmail').textContent = email;
+        document.getElementById('sidebarJoined').textContent = '🗓 Joined ' + (joined || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+
+        /* Greeting */
+        document.getElementById('greetingMsg').textContent   = getGreeting() + ', ' + displayName + '!';
+        document.getElementById('greetingDate').textContent  =
+            new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        /* Settings pre-fill */
+        document.getElementById('set-name').value     = name;
+        document.getElementById('set-email').value    = email;
+        document.getElementById('set-username').value = username;
+
+        /* Avatar initials if no real image */
+        const avatarEl = document.getElementById('profileAvatar');
+        if (name && name.length > 0) {
+            const initials = name.trim().split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            avatarEl.innerHTML = `<span style="font-family:'Orbitron',sans-serif;font-size:1.3rem;letter-spacing:2px;">${initials}</span>`;
+        }
+    }
+
+    function capitalise(str) {
+        return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
+    }
+
+    /* ── Render stats ── */
+    function renderStats() {
+        const activeCourses = COURSES.filter(c => c.enrolled && c.progress > 0 && c.progress < 100).length;
+        document.getElementById('stat-active-courses').textContent = activeCourses;
+        document.getElementById('stat-hours').textContent  = localStorage.getItem('hoursLogged')  || '34';
+        document.getElementById('stat-certs').textContent  = CERTS.filter(c => !c.locked).length;
+        document.getElementById('stat-streak').textContent = localStorage.getItem('dayStreak')    || '7';
+
+        /* Badge counts */
+        document.getElementById('badge-courses').textContent = COURSES.filter(c => c.enrolled).length;
+        document.getElementById('badge-certs').textContent   = CERTS.filter(c => !c.locked).length;
+    }
+
+    /* ── Build a course card HTML ── */
+    function buildCourseCard(course) {
+        const btnStyle = course.progress > 0
+            ? 'class="btn btn-primary"'
+            : 'class="btn btn-outline"';
+        const btnLabel = course.progress > 0 ? 'Resume' : 'Start';
+        return `
+        <div class="course-item reveal-up">
+            <div class="course-info">
+                <h4><i class="fa-solid ${course.icon}" style="color:var(--primary-color);margin-right:8px;"></i>${course.title}</h4>
+                <div class="course-meta">${course.currentModule}</div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" style="width:${course.progress}%;"></div>
+                </div>
+            </div>
+            <div class="course-action">
+                <span class="progress-pct">${course.progress}% Complete</span>
+                <a href="module.html" ${btnStyle} style="padding:0.5rem 1.4rem;">
+                    ${btnLabel} <i class="fa-solid fa-play" style="margin-left:6px;"></i>
+                </a>
+            </div>
+        </div>`;
+    }
+
+    /* ── Build a cert card HTML ── */
+    function buildCertCard(cert) {
+        if (cert.locked) {
+            return `
+            <div class="cert-locked">
+                <i class="fa-solid fa-lock" style="font-size:2rem;"></i>
+                <h4>${cert.title}</h4>
+            </div>`;
+        }
+        return `
+        <div class="cert-card">
+            <div class="cert-inner">
+                <i class="fa-solid ${cert.icon}" style="font-size:2.6rem;color:#ffd700;margin-bottom:0.8rem;display:block;"></i>
+                <h4 style="color:#fff;margin-bottom:4px;">${cert.title}</h4>
+                <p style="font-size:0.82rem;color:#ccc;margin-bottom:1rem;">Awarded ${cert.date}</p>
+                <a href="#" class="btn btn-outline" style="padding:0.4rem 1rem;border-color:#ffd700;color:#ffd700;">View Details</a>
+            </div>
+        </div>`;
+    }
+
+    /* ── Render all sections ── */
+    function renderDashboard() {
+        const enrolled = COURSES.filter(c => c.enrolled);
+
+        /* Overview: first 2 enrolled courses */
+        document.getElementById('overview-courses').innerHTML =
+            enrolled.slice(0, 2).map(buildCourseCard).join('') || '<p style="color:var(--text-light);">No active courses. <a href="module.html" style="color:var(--primary-color);">Browse modules →</a></p>';
+
+        /* Overview certs */
+        document.getElementById('overview-certs').innerHTML =
+            CERTS.map(buildCertCard).join('');
+
+        /* Courses panel: all enrolled */
+        document.getElementById('all-courses').innerHTML =
+            enrolled.map(buildCourseCard).join('') ||
+            '<p style="color:var(--text-light);">You haven\'t enrolled in any courses yet. <a href="module.html" style="color:var(--primary-color);">Browse modules →</a></p>';
+
+        /* Certs panel */
+        document.getElementById('all-certs').innerHTML =
+            CERTS.map(buildCertCard).join('');
+    }
+
+    /* ── Panel switch ── */
+    function switchPanel(panelId, linkEl) {
+        /* Hide all panels */
+        document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+        /* Show target */
+        if (panelId) document.getElementById(panelId).classList.add('active');
+
+        /* Update nav active state */
+        document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+        if (linkEl) linkEl.classList.add('active');
+
+        /* Close mobile sidebar */
+        closeSidebar();
+        return false;
+    }
+
+    /* ── Settings: save to localStorage ── */
+    function saveSettings() {
+        const name     = document.getElementById('set-name').value.trim();
+        const email    = document.getElementById('set-email').value.trim();
+        const username = document.getElementById('set-username').value.trim();
+
+        if (!name) { showToast('⚠ Full name cannot be empty.'); return; }
+
+        localStorage.setItem('userName', name);
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('username', username);
+
+        /* Refresh profile display */
+        loadUserProfile();
+        showToast('✔ Settings saved successfully!');
+    }
+
+    /* ── Toast notification ── */
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    /* ── Mobile sidebar ── */
+    const sidebar        = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const sidebarToggle  = document.getElementById('sidebarToggle');
+
+    sidebarToggle.addEventListener('click', () => {
+        const isOpen = sidebar.classList.contains('open');
+        if (isOpen) { closeSidebar(); } else { openSidebar(); }
+    });
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    function openSidebar() {
+        sidebar.classList.add('open');
+        sidebarOverlay.classList.add('open');
+        sidebarToggle.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    }
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('open');
+        sidebarToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+    }
+
+    /* ════════ INIT ════════ */
+    document.addEventListener('DOMContentLoaded', () => {
+        loadUserProfile();
+        renderStats();
+        renderDashboard();
+
+        /* Animate progress bars after render */
+        setTimeout(() => {
+            document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+                const w = bar.style.width;
+                bar.style.width = '0';
+                requestAnimationFrame(() => { bar.style.width = w; });
+            });
+        }, 200);
+    });
+    /* ════ Settings Logout (cross-platform safe) ════ */
+    var settingsLogoutBtn = document.getElementById('settingsLogoutBtn');
+    if (settingsLogoutBtn) {
+        settingsLogoutBtn.addEventListener('click', function() {
+            var confirmed = window.confirm('Are you sure you want to logout?');
+            if (confirmed) {
+                localStorage.removeItem('role');
+                localStorage.removeItem('username');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                window.location.href = 'login.html';
+            }
+        });
+    }
+    </script>
 </body>
 </html>

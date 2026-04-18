@@ -4,31 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication | CyberSec Coaching</title>
+    <meta name="description" content="Login or create an account to access your CyberSec Coaching dashboard and training modules.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
+        /* ── Cross-platform variable fallbacks ── */
+        :root {
+            --primary-color: #00ffcc;
+            --card-bg: rgba(17, 24, 39, 0.95);
+            --border-color: rgba(255,255,255,0.1);
+            --text-light: #94a3b8;
+            --text-color: #e2e8f0;
+        }
+
+        /* ── Auth Layout ── */
         .auth-container {
             min-height: 100vh;
+            min-height: 100dvh; /* mobile viewport fix */
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
             justify-content: center;
-            padding: 2rem;
-            background: linear-gradient(135deg, rgba(10, 14, 23, 0.9) 0%, rgba(10, 14, 23, 0.95) 100%), url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            padding: 2rem 1rem;
+            /* safe area for notched iPhones/Android */
+            padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+            background: -webkit-linear-gradient(135deg, rgba(10,14,23,0.92) 0%, rgba(10,14,23,0.97) 100%),
+                        url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            background: linear-gradient(135deg, rgba(10,14,23,0.92) 0%, rgba(10,14,23,0.97) 100%),
+                        url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
         }
         .auth-card {
             background: var(--card-bg);
             padding: 2.5rem;
-            border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+            border-radius: 14px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.85);
             width: 100%;
-            max-width: 450px;
-            border: 1px solid rgba(0, 255, 204, 0.2);
+            max-width: 460px;
+            border: 1px solid rgba(0,255,204,0.2);
             backdrop-filter: blur(10px);
             position: relative;
             overflow: hidden;
+        }
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,255,204,0.08), transparent 70%);
+            pointer-events: none;
         }
         .auth-header {
             text-align: center;
@@ -38,11 +70,23 @@
             font-family: 'Orbitron', sans-serif;
             color: var(--text-color);
             margin-bottom: 0.5rem;
+            font-size: 1.5rem;
         }
         .auth-header p {
             color: var(--text-light);
             font-size: 0.95rem;
         }
+        .demo-badge {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: #ff3366;
+            background: rgba(255,51,102,0.1);
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        /* ── Tabs ── */
         .auth-tabs {
             display: flex;
             margin-bottom: 2rem;
@@ -56,57 +100,195 @@
             color: var(--text-light);
             font-weight: 600;
             transition: all 0.3s ease;
+            position: relative;
         }
-        .auth-tab.active {
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--primary-color);
+        .auth-tab.active { color: var(--primary-color); }
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; left: 0; right: 0;
+            height: 2px;
+            background: var(--primary-color);
+            box-shadow: 0 0 8px var(--primary-color);
         }
+
+        /* ── Forms ── */
         .auth-form {
             display: none;
-            animation: fadeIn 0.4s ease forwards;
+            animation: fadeSlideIn 0.4s ease forwards;
         }
-        .auth-form.active {
-            display: block;
+        .auth-form.active { display: block; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
+        .form-group { margin-bottom: 1.4rem; }
         .form-group label {
             display: block;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
+            margin-bottom: 0.45rem;
+            font-size: 0.88rem;
+            font-weight: 600;
             color: var(--text-light);
+            letter-spacing: 0.02em;
+        }
+
+        /* ── Password wrapper with eye toggle ── */
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
         .form-control {
             width: 100%;
-            padding: 0.9rem 1rem;
-            background: rgba(255, 255, 255, 0.03);
+            padding: 0.9rem 3rem 0.9rem 1rem;
+            background: rgba(255,255,255,0.03);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: 8px;
             color: var(--text-color);
             font-family: 'Inter', sans-serif;
-            transition: border-color 0.3s ease;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
             box-sizing: border-box;
         }
         .form-control:focus {
             outline: none;
             border-color: var(--primary-color);
-            background: rgba(0, 255, 204, 0.02);
+            background: rgba(0,255,204,0.03);
+            box-shadow: 0 0 0 3px rgba(0,255,204,0.08);
         }
-        .forgot-password {
+        /* inputs without eye icon keep full padding */
+        .form-control.no-icon { padding-right: 1rem; }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 1rem;
+            padding: 4px;
+            transition: color 0.2s ease;
+            line-height: 1;
+        }
+        .toggle-password:hover { color: var(--primary-color); }
+
+        /* ── Forgot Password link ── */
+        .forgot-link {
             display: block;
             text-align: right;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--primary-color);
             margin-bottom: 1.5rem;
             text-decoration: none;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
         }
-        .forgot-password:hover {
-            text-decoration: underline;
+        .forgot-link:hover { opacity: 0.75; text-decoration: underline; }
+
+        /* ── Forgot Password MODAL ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: #0d1220;
+            border: 1px solid rgba(0,255,204,0.25);
+            border-radius: 14px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.9);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.open .modal-box { transform: translateY(0); }
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .modal-close:hover { color: #fff; }
+        .modal-icon {
+            width: 60px; height: 60px;
+            background: rgba(0,255,204,0.1);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            color: var(--primary-color);
+            margin: 0 auto 1.2rem;
+            border: 1px solid rgba(0,255,204,0.3);
+        }
+        .modal-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        .modal-box p {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.88rem;
+            margin-bottom: 1.8rem;
+            line-height: 1.6;
+        }
+        .modal-step { display: none; }
+        .modal-step.active { display: block; }
+
+        /* success state */
+        .modal-success {
+            text-align: center;
+            padding: 1rem 0;
+        }
+        .modal-success .success-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            animation: popIn 0.4s ease;
+        }
+        @keyframes popIn {
+            0%   { transform: scale(0); opacity: 0; }
+            70%  { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ── Alert messages ── */
+        .form-alert {
+            padding: 0.7rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .form-alert.error   { background: rgba(255,51,102,0.12); border: 1px solid rgba(255,51,102,0.3); color: #ff7799; }
+        .form-alert.success { background: rgba(0,255,204,0.1);   border: 1px solid rgba(0,255,204,0.3);  color: var(--primary-color); }
+        .form-alert.show    { display: block; }
+
+        /* ── Responsive tweaks ── */
+        @media (max-width: 480px) {
+            .auth-card { padding: 2rem 1.4rem; }
+            .modal-box { padding: 2rem 1.4rem; }
         }
     </style>
 </head>
@@ -116,8 +298,9 @@
             <div class="auth-header">
                 <h2><i class="fa-solid fa-shield-halved" style="color: var(--primary-color);"></i> CyberSec</h2>
                 <p id="auth-subtitle">Secure Your Future Today</p>
-                <div style="margin-top: 10px; font-size: 0.75rem; color: #ff3366; background: rgba(255,51,102,0.1); padding: 5px; border-radius: 4px;">
-                    <i class="fa-solid fa-circle-info"></i> Demo: Use username "admin" for Admin Dashboard, or anything else for User Dashboard.
+                <div class="demo-badge">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Demo: Use username "admin" for Admin Dashboard, or anything else for User Dashboard.
                 </div>
             </div>
 
@@ -126,132 +309,337 @@
                 <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
             </div>
 
-            <!-- Login Form -->
-            <form class="auth-form active" id="loginForm">
+            <!-- ══ Login Form ══ -->
+            <form class="auth-form active" id="loginForm" novalidate>
+                <div id="login-alert" class="form-alert"></div>
+
                 <div class="form-group">
                     <label for="login-username">Username or Email</label>
-                    <input type="text" id="login-username" class="form-control" placeholder="Enter your username" required>
+                    <div class="input-wrapper">
+                        <input type="text" id="login-username" class="form-control no-icon"
+                               placeholder="Enter your username" required autocomplete="username">
+                    </div>
                 </div>
-                <div class="form-group" style="margin-bottom: 0.5rem;">
+
+                <div class="form-group" style="margin-bottom: 0.6rem;">
                     <label for="login-password">Password</label>
-                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                    <div class="input-wrapper">
+                        <input type="password" id="login-password" class="form-control"
+                               placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="toggle-password" id="toggle-login-pw"
+                                aria-label="Toggle password visibility"
+                                onclick="togglePassword('login-password','toggle-login-pw')">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
-                <a href="#" class="forgot-password">Forgot Password?</a>
-                <button type="submit" class="btn btn-primary btn-full pulse-btn">Secure Login <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i></button>
+
+                <span class="forgot-link" id="forgotPasswordLink">Forgot Password?</span>
+
+                <button type="submit" id="loginBtn" class="btn btn-primary btn-full pulse-btn">
+                    Secure Login <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left:6px;"></i>
+                </button>
             </form>
 
-            <!-- Sign Up Form -->
-            <form class="auth-form" id="signupForm">
+            <!-- ══ Sign Up Form ══ -->
+            <form class="auth-form" id="signupForm" novalidate>
+                <div id="signup-alert" class="form-alert"></div>
+
                 <div class="form-group">
                     <label for="signup-name">Full Name</label>
-                    <input type="text" id="signup-name" class="form-control" placeholder="John Doe" required>
+                    <div class="input-wrapper">
+                        <input type="text" id="signup-name" class="form-control no-icon"
+                               placeholder="John Doe" required autocomplete="name">
+                    </div>
                 </div>
+
                 <div class="form-group">
                     <label for="signup-email">Email Address</label>
-                    <input type="email" id="signup-email" class="form-control" placeholder="john@example.com" required>
+                    <div class="input-wrapper">
+                        <input type="email" id="signup-email" class="form-control no-icon"
+                               placeholder="john@example.com" required autocomplete="email">
+                    </div>
                 </div>
+
                 <div class="form-group">
                     <label for="signup-password">Password</label>
-                    <input type="password" id="signup-password" class="form-control" placeholder="Create a strong password" required>
+                    <div class="input-wrapper">
+                        <input type="password" id="signup-password" class="form-control"
+                               placeholder="Create a strong password" required autocomplete="new-password">
+                        <button type="button" class="toggle-password" id="toggle-signup-pw"
+                                aria-label="Toggle password visibility"
+                                onclick="togglePassword('signup-password','toggle-signup-pw')">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
+
                 <div class="form-group">
                     <label for="signup-confirm">Confirm Password</label>
-                    <input type="password" id="signup-confirm" class="form-control" placeholder="Repeat password" required>
+                    <div class="input-wrapper">
+                        <input type="password" id="signup-confirm" class="form-control"
+                               placeholder="Repeat password" required autocomplete="new-password">
+                        <button type="button" class="toggle-password" id="toggle-signup-confirm"
+                                aria-label="Toggle confirm password visibility"
+                                onclick="togglePassword('signup-confirm','toggle-signup-confirm')">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-full pulse-btn">Create Account <i class="fa-solid fa-user-plus ml-2"></i></button>
+
+                <button type="submit" id="signupBtn" class="btn btn-primary btn-full pulse-btn">
+                    Create Account <i class="fa-solid fa-user-plus" style="margin-left:6px;"></i>
+                </button>
             </form>
 
             <div class="text-center" style="margin-top: 2rem;">
-                <a href="index.html" style="color: var(--text-light); font-size: 0.9rem; text-decoration: none; transition: color 0.3s ease;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-light)'"><i class="fa-solid fa-arrow-left"></i> Back to Homepage</a>
+                <a href="index.html" style="color: var(--text-light); font-size: 0.9rem; text-decoration: none; transition: color 0.3s ease;"
+                   onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-light)'">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Homepage
+                </a>
             </div>
         </div>
     </div>
-    
+
+    <!-- ══════════════════════════════════════
+         Forgot Password Modal
+    ══════════════════════════════════════ -->
+    <div class="modal-overlay" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+
+        <div class="modal-box">
+            <button class="modal-close" id="closeForgotModal" aria-label="Close modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Step 1 : Enter email -->
+            <div class="modal-step active" id="forgot-step-1">
+                <div class="modal-icon"><i class="fa-solid fa-lock-open"></i></div>
+                <h3 id="forgotTitle">Forgot Password?</h3>
+                <p>No worries! Enter the email address linked to your account and we'll send you a reset link.</p>
+
+                <div id="forgot-alert" class="form-alert"></div>
+
+                <div class="form-group">
+                    <label for="forgot-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="forgot-email" class="form-control no-icon"
+                               placeholder="john@example.com" autocomplete="email">
+                    </div>
+                </div>
+
+                <button type="button" id="sendResetBtn" class="btn btn-primary btn-full" onclick="sendResetLink()">
+                    <i class="fa-solid fa-paper-plane" style="margin-right:6px;"></i> Send Reset Link
+                </button>
+            </div>
+
+            <!-- Step 2 : Success confirmation -->
+            <div class="modal-step" id="forgot-step-2">
+                <div class="modal-success">
+                    <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <h3 style="margin-bottom:0.6rem;">Check Your Inbox</h3>
+                    <p id="reset-sent-msg">A password reset link has been sent.<br>Please check your spam folder too.</p>
+                    <button type="button" class="btn btn-outline" style="margin-top:1rem;"
+                            onclick="closeForgotModal()">Back to Login</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
     <script src="script.js"></script>
     <script>
-        // Check URL parameters for tab selection
+        /* ── URL param: auto-switch to signup tab ── */
         const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('mode') === 'signup') {
-            switchTab('signup');
+        if (urlParams.get('mode') === 'signup') switchTab('signup');
+
+        /* ══ Tab switcher ══ */
+        function switchTab(tab) {
+            ['login','signup'].forEach(t => {
+                document.getElementById('tab-' + t).classList.remove('active');
+                document.getElementById(t + 'Form').classList.remove('active');
+            });
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById(tab + 'Form').classList.add('active');
+            document.getElementById('auth-subtitle').textContent =
+                tab === 'login' ? 'Welcome back to your training.' : 'Begin your journey to elite status.';
         }
 
-        function switchTab(tab) {
-            document.getElementById('tab-login').classList.remove('active');
-            document.getElementById('tab-signup').classList.remove('active');
-            document.getElementById('loginForm').classList.remove('active');
-            document.getElementById('signupForm').classList.remove('active');
-            
-            if (tab === 'login') {
-                document.getElementById('tab-login').classList.add('active');
-                document.getElementById('loginForm').classList.add('active');
-                document.getElementById('auth-subtitle').textContent = "Welcome back to your training.";
+        /* ══ Password eye toggle ══ */
+        function togglePassword(inputId, btnId) {
+            const inp = document.getElementById(inputId);
+            const btn = document.getElementById(btnId);
+            const icon = btn.querySelector('i');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
             } else {
-                document.getElementById('tab-signup').classList.add('active');
-                document.getElementById('signupForm').classList.add('active');
-                document.getElementById('auth-subtitle').textContent = "Begin your journey to elite status.";
+                inp.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
             }
         }
 
-        // Login Handler using backend API
+        /* ══ Show inline alert helper ══ */
+        function showAlert(id, type, msg) {
+            const el = document.getElementById(id);
+            el.className = 'form-alert ' + type + ' show';
+            el.innerHTML = '<i class="fa-solid fa-' + (type === 'error' ? 'circle-xmark' : 'circle-check') + '"></i> ' + msg;
+        }
+        function hideAlert(id) {
+            const el = document.getElementById(id);
+            el.className = 'form-alert';
+            el.textContent = '';
+        }
+
+        /* ══ Login handler ══ */
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            hideAlert('login-alert');
             const username = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value;
-            
+            const btn = document.getElementById('loginBtn');
+
+            if (!username || !password) {
+                showAlert('login-alert', 'error', 'Please fill in all fields.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Logging in...';
+
             try {
-                const response = await fetch('/api/auth/login', {
+                const res = await fetch('/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
                 });
-                
-                const data = await response.json();
-                
-                if (response.ok) {
+                const data = await res.json();
+
+                if (res.ok) {
                     localStorage.setItem('role', data.role);
-                    window.location.href = data.role === 'admin' ? 'admin.html' : 'user.html';
+                    localStorage.setItem('username', data.username || username);
+                    showAlert('login-alert', 'success', 'Login successful! Redirecting…');
+                    setTimeout(() => {
+                        window.location.href = data.role === 'admin' ? 'admin.html' : 'user.html';
+                    }, 800);
                 } else {
-                    alert('Login failed: ' + data.error);
+                    showAlert('login-alert', 'error', data.error || 'Login failed.');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Secure Login <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left:6px;"></i>';
                 }
-            } catch (error) {
-                console.error('Error during login:', error);
-                alert('Something went wrong connecting to the server.');
+            } catch (err) {
+                console.error(err);
+                showAlert('login-alert', 'error', 'Cannot connect to server. Please try again.');
+                btn.disabled = false;
+                btn.innerHTML = 'Secure Login <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left:6px;"></i>';
             }
         });
 
-        // Signup Handler using backend API
+        /* ══ Signup handler ══ */
         document.getElementById('signupForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const name = document.getElementById('signup-name').value;
-            const email = document.getElementById('signup-email').value;
+            hideAlert('signup-alert');
+            const name     = document.getElementById('signup-name').value.trim();
+            const email    = document.getElementById('signup-email').value.trim();
             const password = document.getElementById('signup-password').value;
-            const confirmPassword = document.getElementById('signup-confirm').value;
+            const confirm  = document.getElementById('signup-confirm').value;
+            const btn      = document.getElementById('signupBtn');
 
-            if (password !== confirmPassword) {
-                alert('Passwords do not match!');
+            if (!name || !email || !password || !confirm) {
+                showAlert('signup-alert', 'error', 'Please fill in all fields.');
+                return;
+            }
+            if (password !== confirm) {
+                showAlert('signup-alert', 'error', 'Passwords do not match.');
+                return;
+            }
+            if (password.length < 6) {
+                showAlert('signup-alert', 'error', 'Password must be at least 6 characters.');
                 return;
             }
 
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating account…';
+
             try {
-                const response = await fetch('/api/auth/signup', {
+                const res = await fetch('/api/auth/signup', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, email, password })
                 });
+                const data = await res.json();
 
-                const data = await response.json();
-
-                if (response.ok) {
-                    alert('Account created successfully! Logging you in...');
+                if (res.ok) {
                     localStorage.setItem('role', data.role);
-                    window.location.href = 'user.html';
+                    localStorage.setItem('username', data.username || email.split('@')[0]);
+                    localStorage.setItem('userEmail', email);
+                    localStorage.setItem('userName', name);
+                    showAlert('signup-alert', 'success', 'Account created! Logging you in…');
+                    setTimeout(() => { window.location.href = 'user.html'; }, 900);
                 } else {
-                    alert('Signup failed: ' + data.error);
+                    showAlert('signup-alert', 'error', data.error || 'Signup failed.');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Create Account <i class="fa-solid fa-user-plus" style="margin-left:6px;"></i>';
                 }
-            } catch (error) {
-                console.error('Error during signup:', error);
-                alert('Something went wrong connecting to the server.');
+            } catch (err) {
+                console.error(err);
+                showAlert('signup-alert', 'error', 'Cannot connect to server. Please try again.');
+                btn.disabled = false;
+                btn.innerHTML = 'Create Account <i class="fa-solid fa-user-plus" style="margin-left:6px;"></i>';
             }
+        });
+
+        /* ══════════ Forgot Password Modal ══════════ */
+        const forgotModal  = document.getElementById('forgotModal');
+        const forgotLink   = document.getElementById('forgotPasswordLink');
+        const closeBtn     = document.getElementById('closeForgotModal');
+
+        forgotLink.addEventListener('click', () => openForgotModal());
+        closeBtn.addEventListener('click', () => closeForgotModal());
+        forgotModal.addEventListener('click', (e) => { if (e.target === forgotModal) closeForgotModal(); });
+
+        function openForgotModal() {
+            // Reset to step 1
+            document.getElementById('forgot-step-1').classList.add('active');
+            document.getElementById('forgot-step-2').classList.remove('active');
+            hideAlert('forgot-alert');
+            document.getElementById('forgot-email').value = '';
+            forgotModal.classList.add('open');
+            document.getElementById('forgot-email').focus();
+        }
+
+        function closeForgotModal() {
+            forgotModal.classList.remove('open');
+        }
+
+        async function sendResetLink() {
+            hideAlert('forgot-alert');
+            const email = document.getElementById('forgot-email').value.trim();
+            const btn   = document.getElementById('sendResetBtn');
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showAlert('forgot-alert', 'error', 'Please enter a valid email address.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
+
+            /* ── Simulate API call (replace with real endpoint when ready) ── */
+            await new Promise(r => setTimeout(r, 1500));
+
+            /* Show success step */
+            document.getElementById('reset-sent-msg').innerHTML =
+                'A password reset link has been sent to<br><strong>' + email + '</strong><br>Please also check your spam folder.';
+            document.getElementById('forgot-step-1').classList.remove('active');
+            document.getElementById('forgot-step-2').classList.add('active');
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="margin-right:6px;"></i> Send Reset Link';
+        }
+
+        /* Keyboard: Esc closes modal */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && forgotModal.classList.contains('open')) closeForgotModal();
         });
     </script>
 </body>

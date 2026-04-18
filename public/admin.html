@@ -3,343 +3,1360 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin System | CyberSec</title>
+    <title>Admin Control Panel | CyberSec Coaching</title>
+    <meta name="description" content="CyberSec Admin Control Panel – manage users, modules, revenue and system logs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
+        /* ── CSS Variables ── */
         :root {
-            --admin-color: #ff3366;
+            --admin:        #ff3366;
+            --admin-dim:    rgba(255,51,102,0.12);
+            --admin-glow:   rgba(255,51,102,0.35);
+            --primary-color:#00ffcc;
+            --card-bg:      rgba(17,24,39,0.95);
+            --border-color: rgba(255,255,255,0.08);
+            --text-light:   #94a3b8;
+            --text-color:   #e2e8f0;
+            --blue:         #4da6ff;
+            --yellow:       #ffcc00;
+            --green:        #00ffcc;
+            --purple:       #a78bfa;
         }
+
+        /* ── Base ── */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { overflow-x: hidden; }
+
+        /* ── Layout ── */
         .dashboard-layout {
             display: grid;
-            grid-template-columns: 280px 1fr;
-            gap: 2rem;
-            margin-top: 100px;
-            padding: 2rem;
+            grid-template-columns: 270px 1fr;
+            gap: 0;
+            margin-top: 68px;
+            min-height: calc(100vh - 68px);
         }
-        @media (max-width: 900px) {
-            .dashboard-layout {
-                grid-template-columns: 1fr;
-            }
-        }
+
+        /* ════════════════════
+           SIDEBAR
+        ════════════════════ */
         .sidebar {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 2rem;
-            border: 1px solid var(--border-color);
+            background: rgba(8,12,20,0.98);
+            border-right: 1px solid rgba(255,51,102,0.15);
+            position: -webkit-sticky;
             position: sticky;
-            top: 120px;
-            height: fit-content;
-        }
-        .profile-widget {
-            text-align: center;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .nav-menu {
-            list-style: none;
-            padding: 0;
-        }
-        .nav-menu li {
-            margin-bottom: 0.5rem;
-        }
-        .nav-menu a {
+            top: 68px;
+            height: calc(100vh - 68px);
+            height: calc(100dvh - 68px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 1.5rem 1rem;
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
-            align-items: center;
-            padding: 0.8rem 1rem;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            gap: 1.5rem;
+            -webkit-transition: -webkit-transform 0.3s ease;
+            transition: transform 0.3s ease;
+        }
+        .admin-profile {
+            text-align: center;
+            padding: 1rem 0 1.2rem;
+            border-bottom: 1px solid rgba(255,51,102,0.15);
+        }
+        .admin-avatar {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: var(--admin-dim);
+            border: 2px solid var(--admin);
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center;  -ms-flex-pack: center;  justify-content: center;
+            font-size: 1.8rem;
+            color: var(--admin);
+            box-shadow: 0 0 20px var(--admin-glow);
+            margin-bottom: 0.8rem;
+        }
+        .admin-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem; color: #fff; margin-bottom: 3px;
+        }
+        .admin-role {
+            font-size: 0.72rem; color: var(--admin);
+            text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;
+        }
+        .admin-status {
+            margin-top: 8px;
+            display: -webkit-inline-box; display: -ms-inline-flexbox; display: inline-flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 5px;
+            font-size: 0.72rem; color: var(--green);
+            background: rgba(0,255,204,0.08);
+            padding: 2px 10px; border-radius: 20px;
+        }
+        .admin-status::before {
+            content: '';
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--green);
+            -webkit-animation: pulse-dot 1.5s infinite;
+            animation: pulse-dot 1.5s infinite;
+        }
+        @-webkit-keyframes pulse-dot {
+            0%,100% { opacity:1; } 50% { opacity:0.3; }
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity:1; } 50% { opacity:0.3; }
+        }
+
+        /* Nav */
+        .nav-section-label {
+            font-size: 0.68rem; text-transform: uppercase;
+            letter-spacing: 0.12em; color: rgba(255,255,255,0.25);
+            padding: 0 0.6rem; margin-bottom: 4px;
+        }
+        .nav-menu { list-style: none; padding: 0; margin: 0; }
+        .nav-menu li { margin-bottom: 2px; }
+        .nav-menu a {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 12px;
+            padding: 0.75rem 0.9rem;
             color: var(--text-light);
             text-decoration: none;
-            border-radius: 6px;
-            transition: all 0.3s ease;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            -webkit-transition: all 0.2s ease; transition: all 0.2s ease;
+            min-height: 44px;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
         }
-        .nav-menu a i {
-            margin-right: 15px;
-            width: 20px;
+        .nav-menu a i { width: 18px; text-align: center; -ms-flex-negative: 0; flex-shrink: 0; }
+        .nav-menu a:hover { background: var(--admin-dim); color: #fff; }
+        .nav-menu a.active {
+            background: var(--admin-dim);
+            color: var(--admin);
+            font-weight: 600;
+            border-left: 3px solid var(--admin);
         }
-        .nav-menu a:hover, .nav-menu a.active {
-            background: rgba(255, 51, 102, 0.1);
-            color: var(--admin-color);
-            border-left: 3px solid var(--admin-color);
+        .nav-badge-count {
+            margin-left: auto;
+            background: var(--admin); color: #fff;
+            font-size: 0.65rem; font-weight: 800;
+            padding: 1px 7px; border-radius: 20px;
+            min-width: 20px; text-align: center;
         }
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,51,102,0.12);
+        }
+
+        /* Mobile sidebar toggle */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+            right: calc(1.5rem + env(safe-area-inset-right, 0px));
+            width: 52px; height: 52px;
+            background: var(--admin);
+            color: #fff; border: none; border-radius: 50%;
+            font-size: 1.1rem; cursor: pointer;
+            z-index: 300;
+            box-shadow: 0 4px 20px var(--admin-glow);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+            background: rgba(0,0,0,0.7); z-index: 250;
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+
+        /* ════════════════════
+           MAIN CONTENT
+        ════════════════════ */
+        .main-content {
+            padding: 2rem;
+            min-width: 0;
+            background: rgba(5,7,12,0.6);
+        }
+        .page-header {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -ms-flex-wrap: wrap; flex-wrap: wrap;
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .page-header h2 { font-size: 1.4rem; margin: 0; }
+        .page-header p { color: var(--text-light); font-size: 0.85rem; margin: 4px 0 0; }
+
+        /* Panels */
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* ── Stats Grid ── */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem; margin-bottom: 2rem;
         }
         .stat-card {
             background: var(--card-bg);
-            padding: 1.5rem;
             border-radius: 12px;
             border: 1px solid var(--border-color);
-            border-top: 3px solid var(--admin-color);
+            border-top: 3px solid var(--admin);
+            padding: 1.4rem 1.2rem;
+            -webkit-transition: -webkit-transform 0.2s ease; transition: transform 0.2s ease;
         }
-        .stat-card h3 {
-            font-size: 2.2rem;
-            margin-bottom: 5px;
-            color: #fff;
+        .stat-card:hover { -webkit-transform: translateY(-2px); transform: translateY(-2px); }
+        .stat-card-top {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            margin-bottom: 0.8rem;
         }
-        .stat-card p {
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin: 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .stat-label { color: var(--text-light); font-size: 0.82rem; }
+        .stat-icon-wrap {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            font-size: 1rem;
         }
-        
-        .admin-table {
-            width: 100%;
-            border-collapse: collapse;
+        .stat-value { font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1; margin-bottom: 6px; }
+        .stat-change {
+            font-size: 0.75rem;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 4px;
+        }
+        .stat-change.up { color: var(--green); }
+        .stat-change.down { color: var(--admin); }
+        .stat-bar { background: rgba(255,255,255,0.07); height: 4px; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+        .stat-bar-fill { height: 100%; border-radius: 2px; -webkit-transition: width 1s ease; transition: width 1s ease; }
+
+        /* ── Two-col layout ── */
+        .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+
+        /* ── Section card ── */
+        .section-card {
             background: var(--card-bg);
-            border-radius: 12px;
-            overflow: hidden;
             border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 1.5rem;
+        }
+        .section-card-header {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            margin-bottom: 1.2rem; -ms-flex-wrap: wrap; flex-wrap: wrap; gap: 0.5rem;
+        }
+        .section-card-header h3 { font-size: 1rem; margin: 0; }
+        .section-title-bar {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 8px; margin-bottom: 1.2rem;
+        }
+        .section-title-bar h3 { font-size: 1rem; margin: 0; }
+
+        /* ── Table ── */
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .admin-table {
+            width: 100%; min-width: 520px;
+            border-collapse: collapse;
         }
         .admin-table th, .admin-table td {
-            padding: 1rem 1.5rem;
+            padding: 0.9rem 1rem;
             text-align: left;
             border-bottom: 1px solid rgba(255,255,255,0.05);
+            white-space: nowrap;
         }
         .admin-table th {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700; font-size: 0.75rem;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            color: var(--text-light);
             background: rgba(255,255,255,0.02);
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 500;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            letter-spacing: 1px;
         }
-        .admin-table tr:hover {
-            background: rgba(255,255,255,0.01);
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table tbody tr {
+            -webkit-transition: background 0.2s; transition: background 0.2s;
         }
+        .admin-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+        .user-cell { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; gap: 10px; }
+        .user-initials {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--admin-dim); color: var(--admin);
+            font-size: 0.75rem; font-weight: 700;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            -ms-flex-negative: 0; flex-shrink: 0;
+        }
+        .user-name { font-weight: 600; font-size: 0.9rem; color: #fff; }
+        .user-email { font-size: 0.75rem; color: var(--text-light); }
+
+        /* Badges */
         .badge {
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: bold;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 0.72rem; font-weight: 700; white-space: nowrap;
         }
-        .badge.active { background: rgba(0, 255, 204, 0.2); color: var(--primary-color); }
-        .badge.pending { background: rgba(255, 204, 0, 0.2); color: #ffcc00; }
-        .badge.banned { background: rgba(255, 51, 102, 0.2); color: #ff3366; }
-        
+        .badge.active   { background: rgba(0,255,204,0.15); color: var(--green); border: 1px solid rgba(0,255,204,0.3); }
+        .badge.pending  { background: rgba(255,204,0,0.15);  color: var(--yellow); border: 1px solid rgba(255,204,0,0.3); }
+        .badge.banned   { background: rgba(255,51,102,0.15); color: var(--admin);  border: 1px solid rgba(255,51,102,0.3); }
+        .badge.paid     { background: rgba(77,166,255,0.15); color: var(--blue);   border: 1px solid rgba(77,166,255,0.3); }
+        .badge.free     { background: rgba(255,255,255,0.07); color: var(--text-light); border: 1px solid var(--border-color); }
+
+        /* Action buttons */
         .action-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-light);
-            cursor: pointer;
-            padding: 5px;
-            transition: color 0.2s;
+            background: transparent; border: none;
+            color: var(--text-light); cursor: pointer;
+            padding: 5px 7px; border-radius: 5px;
+            -webkit-transition: all 0.2s; transition: all 0.2s;
+            font-size: 0.85rem;
+            -webkit-tap-highlight-color: transparent;
         }
-        .action-btn:hover { color: var(--admin-color); }
-        
-        .activity-feed {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 1.5rem;
-            border: 1px solid var(--border-color);
-        }
+        .action-btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+        .action-btn.danger:hover { color: var(--admin); background: var(--admin-dim); }
+        .action-btn.success:hover { color: var(--green); background: rgba(0,255,204,0.1); }
+
+        /* ── Activity Feed ── */
         .feed-item {
-            display: flex;
-            margin-bottom: 1rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            gap: 12px; padding: 0.9rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
         }
-        .feed-item:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-        }
+        .feed-item:last-child { border-bottom: none; padding-bottom: 0; }
         .feed-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.05);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 15px;
-            color: var(--admin-color);
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            -ms-flex-negative: 0; flex-shrink: 0; font-size: 0.9rem;
         }
+        .feed-title { font-size: 0.87rem; font-weight: 600; color: #fff; margin-bottom: 3px; }
+        .feed-desc { font-size: 0.78rem; color: var(--text-light); margin: 0; }
+        .feed-time { font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-top: 4px; }
+
+        /* ── Search/Filter Bar ── */
+        .filter-bar {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            gap: 0.8rem; -ms-flex-wrap: wrap; flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+        .search-input {
+            -webkit-box-flex: 1; -ms-flex: 1; flex: 1;
+            min-width: 180px;
+            padding: 0.6rem 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 8px; color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            -webkit-transition: border-color 0.2s; transition: border-color 0.2s;
+            font-size: 16px; /* iOS no-zoom */
+        }
+        .search-input:focus { outline: none; border-color: var(--admin); }
+        .search-input::-webkit-input-placeholder { color: rgba(255,255,255,0.25); }
+        select.filter-select {
+            padding: 0.6rem 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 8px; color: #fff;
+            font-family: 'Inter', sans-serif; font-size: 0.88rem;
+            cursor: pointer; -webkit-appearance: none; appearance: none;
+        }
+        select.filter-select option { background: #111827; color: #fff; }
+
+        /* ── Module card ── */
+        .module-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 1.2rem; margin-bottom: 0.8rem;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            gap: 1rem; -ms-flex-wrap: wrap; flex-wrap: wrap;
+            -webkit-transition: border-color 0.2s; transition: border-color 0.2s;
+        }
+        .module-card:hover { border-color: rgba(255,51,102,0.3); }
+        .module-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--admin-dim); color: var(--admin);
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            font-size: 1.1rem; -ms-flex-negative: 0; flex-shrink: 0;
+        }
+        .module-info { -webkit-box-flex: 1; -ms-flex: 1; flex: 1; min-width: 0; }
+        .module-title { font-weight: 600; font-size: 0.92rem; color: #fff; margin-bottom: 3px; }
+        .module-meta { font-size: 0.78rem; color: var(--text-light); }
+        .module-enroll { font-weight: 800; font-size: 0.9rem; color: var(--admin); white-space: nowrap; }
+
+        /* ── Revenue rows ── */
+        .revenue-row {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.88rem;
+        }
+        .revenue-row:last-child { border-bottom: none; }
+        .revenue-amount { font-weight: 700; color: var(--green); }
+
+        /* ── Compose email ── */
+        .compose-form { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; gap: 1rem; }
+        .compose-form textarea {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px; color: #fff;
+            font-family: 'Inter', sans-serif;
+            resize: vertical; min-height: 120px;
+            padding: 0.85rem 1rem; font-size: 0.9rem;
+        }
+        .compose-form textarea:focus { outline: none; border-color: var(--admin); }
+
+        /* ── System Logs ── */
+        .log-entry {
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            gap: 10px; align-items: flex-start;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.82rem;
+        }
+        .log-entry:last-child { border-bottom: none; }
+        .log-level {
+            font-size: 0.68rem; font-weight: 800; padding: 1px 7px;
+            border-radius: 4px; white-space: nowrap; margin-top: 1px;
+        }
+        .log-level.info  { background: rgba(77,166,255,0.15); color: var(--blue); }
+        .log-level.warn  { background: rgba(255,204,0,0.15);  color: var(--yellow); }
+        .log-level.error { background: rgba(255,51,102,0.15); color: var(--admin); }
+        .log-level.ok    { background: rgba(0,255,204,0.12);  color: var(--green); }
+        .log-time { color: rgba(255,255,255,0.25); font-size: 0.72rem; white-space: nowrap; }
+        .log-msg  { color: var(--text-light); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+            right: calc(1rem + env(safe-area-inset-right, 0px));
+            max-width: calc(100vw - 2rem);
+            background: #0d1220;
+            border: 1px solid rgba(255,51,102,0.4);
+            color: var(--admin);
+            padding: 0.75rem 1.2rem;
+            border-radius: 10px; font-size: 0.85rem;
+            z-index: 9999; pointer-events: none;
+            -webkit-transform: translateY(60px); transform: translateY(60px);
+            opacity: 0;
+            -webkit-transition: -webkit-transform 0.35s ease, opacity 0.35s ease;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+        }
+        .toast.green { border-color: rgba(0,255,204,0.4); color: var(--green); }
+        .toast.show  { -webkit-transform: translateY(0); transform: translateY(0); opacity: 1; }
+
+        /* ── Confirm modal ── */
+        .modal-overlay {
+            position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+            background: rgba(0,0,0,0.75);
+            -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+            z-index: 5000;
+            display: -webkit-box; display: -ms-flexbox; display: flex;
+            -webkit-box-align: center; -ms-flex-align: center; align-items: center;
+            -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center;
+            padding: 1rem;
+            opacity: 0; visibility: hidden;
+            -webkit-transition: opacity 0.3s, visibility 0.3s;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-box {
+            background: #0d1220;
+            border: 1px solid rgba(255,51,102,0.3);
+            border-radius: 14px; padding: 2rem;
+            width: 100%; max-width: 400px;
+            -webkit-transform: translateY(20px); transform: translateY(20px);
+            -webkit-transition: -webkit-transform 0.3s; transition: transform 0.3s;
+            text-align: center;
+        }
+        .modal-overlay.open .modal-box { -webkit-transform: translateY(0); transform: translateY(0); }
+        .modal-box h3 { font-size: 1.1rem; margin-bottom: 0.6rem; color: #fff; }
+        .modal-box p  { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .modal-actions { display: -webkit-box; display: -ms-flexbox; display: flex; gap: 0.8rem; -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .dashboard-layout { grid-template-columns: 1fr; }
+            .sidebar {
+                position: fixed;
+                top: 0; left: 0;
+                width: clamp(260px, 80vw, 300px);
+                height: 100vh; height: 100dvh;
+                z-index: 260; border-radius: 0;
+                -webkit-transform: translateX(-100%); transform: translateX(-100%);
+                padding-top: 4rem;
+            }
+            .sidebar.open { -webkit-transform: translateX(0); transform: translateX(0); }
+            .sidebar-overlay.open { display: block; }
+            .sidebar-toggle { display: -webkit-inline-box; display: -ms-inline-flexbox; display: inline-flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center; }
+            .main-content { padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        }
+        @media (max-width: 540px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-header { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; }
+            .filter-bar { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; }
+            .admin-table th, .admin-table td { padding: 0.7rem 0.6rem; font-size: 0.82rem; }
+        }
+
+        /* Utility */
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-4 { margin-top: 2rem; }
+        .text-admin { color: var(--admin); }
+        .text-muted  { color: var(--text-light); font-size: 0.85rem; }
+        hr.divider { border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0; }
     </style>
 </head>
 <body>
-    <header class="header" id="header" style="background-color: rgba(10, 14, 23, 0.98); border-bottom: 1px solid rgba(255,51,102,0.2);">
-        <div class="container nav-inner">
-            <a href="index.html" class="logo">
-                <i class="fa-solid fa-shield-halved"></i> Cyber<span>Sec</span> <span style="color: var(--admin-color); font-size: 0.8rem; letter-spacing: 2px;">ROOT</span>
-            </a>
-            <nav class="nav-links" id="nav-links">
-                <a href="index.html" target="_blank">View Site <i class="fa-solid fa-external-link-alt" style="font-size: 0.7rem;"></i></a>
-                <a href="#" id="logoutBtn" style="color: var(--admin-color);"><i class="fa-solid fa-power-off"></i> Terminate Session</a>
-            </nav>
-            <button class="mobile-menu-toggle" id="mobile-toggle"><i class="fa-solid fa-bars"></i></button>
+
+<!-- ══ Header ══ -->
+<header class="header" id="header" style="background:rgba(8,12,20,0.99);border-bottom:1px solid rgba(255,51,102,0.2);margin-bottom:0;">
+    <div class="container nav-inner">
+        <a href="index.html" class="logo" style="font-size:1.4rem;">
+            <i class="fa-solid fa-shield-halved"></i> Cyber<span>Sec</span>
+            <span style="color:var(--admin);font-size:0.65rem;letter-spacing:3px;margin-left:4px;font-family:'Inter',sans-serif;">ROOT</span>
+        </a>
+        <nav class="nav-links" id="nav-links">
+            <a href="index.html" target="_blank" rel="noopener">View Site <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.7rem;"></i></a>
+            <a href="#" id="logoutBtn" style="color:var(--admin);"><i class="fa-solid fa-power-off"></i> Terminate Session</a>
+        </nav>
+        <button class="mobile-menu-toggle" id="mobile-toggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+</header>
+
+<!-- ══ Sidebar overlay ══ -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ══ Floating sidebar toggle (mobile) ══ -->
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<div class="dashboard-layout">
+
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="admin-profile">
+            <div class="admin-avatar"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="admin-name" id="adminNameDisplay">System Admin</div>
+            <div class="admin-role">Root Access</div>
+            <div class="admin-status">Online</div>
         </div>
-    </header>
 
-    <div class="container dashboard-layout">
-        <!-- Sidebar -->
-        <aside class="sidebar reveal-left">
-            <div class="profile-widget">
-                <i class="fa-solid fa-user-shield fa-4x" style="color: var(--admin-color); margin-bottom: 15px;"></i>
-                <h3>System Admin</h3>
-                <p style="color: var(--text-light); font-size: 0.85rem;">Access Level: Maximum</p>
-            </div>
+        <div>
+            <div class="nav-section-label">Management</div>
             <ul class="nav-menu">
-                <li><a href="#" class="active"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
-                <li><a href="#"><i class="fa-solid fa-users"></i> Manage Users</a></li>
-                <li><a href="#"><i class="fa-solid fa-book"></i> Content Modules</a></li>
-                <li><a href="#"><i class="fa-solid fa-dollar-sign"></i> Financials</a></li>
-                <li><a href="#"><i class="fa-solid fa-envelope"></i> Mass Communication</a></li>
-                <li><a href="#"><i class="fa-solid fa-server"></i> System Logs</a></li>
+                <li><a href="#" class="active" data-panel="panel-overview" onclick="switchPanel('panel-overview',this);return false;">
+                    <i class="fa-solid fa-chart-pie"></i> Overview
+                </a></li>
+                <li><a href="#" data-panel="panel-users" onclick="switchPanel('panel-users',this);return false;">
+                    <i class="fa-solid fa-users"></i> Manage Users
+                    <span class="nav-badge-count" id="badge-users">—</span>
+                </a></li>
+                <li><a href="#" data-panel="panel-modules" onclick="switchPanel('panel-modules',this);return false;">
+                    <i class="fa-solid fa-book-open"></i> Content Modules
+                </a></li>
+                <li><a href="#" data-panel="panel-revenue" onclick="switchPanel('panel-revenue',this);return false;">
+                    <i class="fa-solid fa-dollar-sign"></i> Revenue
+                </a></li>
             </ul>
-        </aside>
+        </div>
 
-        <!-- Main Content -->
-        <main class="dashboard-content">
-            <div class="dashboard-content-header reveal" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <div class="nav-section-label">Operations</div>
+            <ul class="nav-menu">
+                <li><a href="#" data-panel="panel-email" onclick="switchPanel('panel-email',this);return false;">
+                    <i class="fa-solid fa-envelope"></i> Mass Communication
+                </a></li>
+                <li><a href="#" data-panel="panel-logs" onclick="switchPanel('panel-logs',this);return false;">
+                    <i class="fa-solid fa-terminal"></i> System Logs
+                    <span class="nav-badge-count" style="background:#ffcc00;color:#000;">3</span>
+                </a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-bottom">
+            <ul class="nav-menu">
+                <li>
+                    <a href="#" id="sidebarLogoutBtn" style="color:var(--admin);">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ══════════ MAIN CONTENT ══════════ -->
+    <main class="main-content">
+
+        <!-- ════ PANEL: Overview ════ -->
+        <div class="panel active" id="panel-overview">
+            <div class="page-header">
                 <div>
-                    <h2>Admin Overview</h2>
-                    <p style="color: var(--text-light);">System metrics and recent activity.</p>
+                    <h2 id="overviewGreeting">Admin Overview</h2>
+                    <p id="overviewDate" class="text-muted"></p>
                 </div>
-                <button class="btn btn-primary" style="background: var(--admin-color); border-color: var(--admin-color); box-shadow: 0 0 15px rgba(255,51,102,0.4);"><i class="fa-solid fa-download"></i> Generate Report</button>
+                <button class="btn" id="genReportBtn"
+                    style="background:var(--admin);color:#fff;border:none;padding:0.6rem 1.2rem;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+                    <i class="fa-solid fa-download"></i> Generate Report
+                </button>
             </div>
 
-            <!-- Stats -->
-            <div class="stats-grid">
-                <div class="stat-card reveal-up">
-                    <p>Total Revenue <i class="fa-solid fa-arrow-trend-up" style="color: var(--primary-color);"></i></p>
-                    <h3>$124,500</h3>
-                    <div class="progress" style="background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; margin-top: 10px;">
-                        <div class="progress-bar" style="background: var(--primary-color); width: 78%; height: 100%;"></div>
-                    </div>
-                </div>
-                <div class="stat-card reveal-up" style="transition-delay: 100ms;">
-                    <p>Active Students <i class="fa-solid fa-users" style="color: #4da6ff;"></i></p>
-                    <h3>1,245</h3>
-                    <div class="progress" style="background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; margin-top: 10px;">
-                        <div class="progress-bar" style="background: #4da6ff; width: 62%; height: 100%;"></div>
-                    </div>
-                </div>
-                <div class="stat-card reveal-up" style="transition-delay: 200ms;">
-                    <p>Course Completions <i class="fa-solid fa-graduation-cap" style="color: #ffcc00;"></i></p>
-                    <h3>842</h3>
-                    <div class="progress" style="background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; margin-top: 10px;">
-                        <div class="progress-bar" style="background: #ffcc00; width: 45%; height: 100%;"></div>
-                    </div>
-                </div>
-            </div>
+            <!-- Stats cards -->
+            <div class="stats-grid" id="statsGrid"></div>
 
-            <div class="grid-container" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 3rem;">
-                
-                <!-- Users Table -->
-                <div class="reveal-up">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div class="two-col">
+                <!-- Recent Enrollments table -->
+                <div class="section-card">
+                    <div class="section-card-header">
                         <h3>Recent Enrollments</h3>
-                        <a href="#" style="color: var(--admin-color); text-decoration: none; font-size: 0.9rem;">View All</a>
+                        <a href="#" style="color:var(--admin);font-size:0.82rem;"
+                           onclick="switchPanel('panel-users', document.querySelector('[data-panel=panel-users]'));return false;">
+                           View All →
+                        </a>
                     </div>
-                    <div style="overflow-x: auto;">
-                        <table class="admin-table">
+                    <div class="table-wrap">
+                        <table class="admin-table" id="recentTable">
                             <thead>
                                 <tr>
                                     <th>User</th>
                                     <th>Module</th>
                                     <th>Status</th>
-                                    <th>Action</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <div style="font-weight: 600;">Alex Johnson</div>
-                                        <div style="font-size: 0.8rem; color: var(--text-light);">alex.j@example.com</div>
-                                    </td>
-                                    <td>Ethical Hacking</td>
-                                    <td><span class="badge active">Active</span></td>
-                                    <td>
-                                        <button class="action-btn"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="action-btn"><i class="fa-solid fa-ban"></i></button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div style="font-weight: 600;">Sarah Miller</div>
-                                        <div style="font-size: 0.8rem; color: var(--text-light);">s.miller@domain.com</div>
-                                    </td>
-                                    <td>Cloud Security</td>
-                                    <td><span class="badge active">Active</span></td>
-                                    <td>
-                                        <button class="action-btn"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="action-btn"><i class="fa-solid fa-ban"></i></button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div style="font-weight: 600;">Michael Chang</div>
-                                        <div style="font-size: 0.8rem; color: var(--text-light);">mikec88@test.com</div>
-                                    </td>
-                                    <td>Network Defense</td>
-                                    <td><span class="badge pending">Pending</span></td>
-                                    <td>
-                                        <button class="action-btn"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="action-btn"><i class="fa-solid fa-ban"></i></button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div style="font-weight: 600;">David Rogue</div>
-                                        <div style="font-size: 0.8rem; color: var(--text-light);">d.rogue@hacker.io</div>
-                                    </td>
-                                    <td>Masterclass Bundle</td>
-                                    <td><span class="badge banned">Suspended</span></td>
-                                    <td>
-                                        <button class="action-btn"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="action-btn"><i class="fa-solid fa-unlock"></i></button>
-                                    </td>
-                                </tr>
-                            </tbody>
+                            <tbody id="recentTableBody"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Activity Feed -->
-                <div class="reveal-right">
-                    <h3 style="margin-bottom: 1rem;">System Feed</h3>
-                    <div class="activity-feed">
-                        <div class="feed-item">
-                            <div class="feed-icon" style="color: var(--primary-color);"><i class="fa-solid fa-cart-plus"></i></div>
-                            <div>
-                                <h4 style="font-size: 1rem;">New Enrollment</h4>
-                                <p style="font-size: 0.85rem; color: var(--text-light); margin: 0;">Alex J. purchased Ethical Hacking.</p>
-                                <span style="font-size: 0.75rem; color: #777;">10 mins ago</span>
-                            </div>
+                <!-- Live Activity Feed -->
+                <div class="section-card">
+                    <div class="section-title-bar">
+                        <h3>Live Activity Feed</h3>
+                        <span class="admin-status" style="font-size:0.7rem;">Live</span>
+                    </div>
+                    <div id="activityFeed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════ PANEL: Users ════ -->
+        <div class="panel" id="panel-users">
+            <div class="page-header">
+                <div>
+                    <h2>Manage Users</h2>
+                    <p class="text-muted">Total <span id="totalUsersCount" style="color:#fff;font-weight:700;">—</span> registered users</p>
+                </div>
+                <button class="btn" onclick="showToast('User invitation sent! ✅','green')"
+                    style="background:var(--admin);color:#fff;border:none;padding:0.6rem 1.2rem;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+                    <i class="fa-solid fa-user-plus"></i> Invite User
+                </button>
+            </div>
+
+            <div class="section-card">
+                <div class="filter-bar">
+                    <input type="search" id="userSearch" class="search-input" placeholder="🔍  Search name or email…" oninput="renderUsersTable()">
+                    <select class="filter-select" id="userStatusFilter" onchange="renderUsersTable()">
+                        <option value="">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="banned">Suspended</option>
+                    </select>
+                    <select class="filter-select" id="userPlanFilter" onchange="renderUsersTable()">
+                        <option value="">All Plans</option>
+                        <option value="paid">Paid</option>
+                        <option value="free">Free</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Plan</th>
+                                <th>Enrolled</th>
+                                <th>Joined</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="noUsersMsg" style="display:none;text-align:center;padding:2rem;color:var(--text-light);">
+                    <i class="fa-solid fa-magnifying-glass" style="font-size:2rem;opacity:0.3;margin-bottom:1rem;display:block;"></i>
+                    No users match your filter.
+                </div>
+            </div>
+        </div>
+
+        <!-- ════ PANEL: Modules ════ -->
+        <div class="panel" id="panel-modules">
+            <div class="page-header">
+                <div>
+                    <h2>Content Modules</h2>
+                    <p class="text-muted">Manage all training modules and their visibility</p>
+                </div>
+                <button class="btn" onclick="showToast('New module draft created ✅','green')"
+                    style="background:var(--admin);color:#fff;border:none;padding:0.6rem 1.2rem;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+                    <i class="fa-solid fa-plus"></i> Add Module
+                </button>
+            </div>
+            <div class="section-card" id="modulesContainer"></div>
+        </div>
+
+        <!-- ════ PANEL: Revenue ════ -->
+        <div class="panel" id="panel-revenue">
+            <div class="page-header">
+                <div>
+                    <h2>Revenue Dashboard</h2>
+                    <p class="text-muted">Financial overview and transaction history</p>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="revenueStats"></div>
+
+            <div class="two-col mt-4">
+                <div class="section-card">
+                    <div class="section-card-header"><h3>Recent Transactions</h3></div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr><th>User</th><th>Module</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="txTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header"><h3>Revenue by Module</h3></div>
+                    <div id="revenueByModule"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════ PANEL: Email ════ -->
+        <div class="panel" id="panel-email">
+            <div class="page-header">
+                <div>
+                    <h2>Mass Communication</h2>
+                    <p class="text-muted">Send announcements to all users or a specific group</p>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="section-card">
+                    <div class="section-card-header"><h3>Compose Message</h3></div>
+                    <div class="compose-form" id="composeForm">
+                        <div>
+                            <label style="font-size:0.82rem;color:var(--text-light);display:block;margin-bottom:5px;">Recipients</label>
+                            <select class="filter-select" id="emailRecipients" style="width:100%;padding:0.8rem 1rem;">
+                                <option value="all">All Users (1,245)</option>
+                                <option value="paid">Paid Members (892)</option>
+                                <option value="free">Free Users (353)</option>
+                                <option value="inactive">Inactive 30 days+ (128)</option>
+                            </select>
                         </div>
-                        <div class="feed-item">
-                            <div class="feed-icon" style="color: #ffcc00;"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                            <div>
-                                <h4 style="font-size: 1rem;">Failed Login Attempt</h4>
-                                <p style="font-size: 0.85rem; color: var(--text-light); margin: 0;">Multiple failures from IP 192.168.1.1</p>
-                                <span style="font-size: 0.75rem; color: #777;">45 mins ago</span>
-                            </div>
+                        <div>
+                            <label style="font-size:0.82rem;color:var(--text-light);display:block;margin-bottom:5px;">Subject Line</label>
+                            <input type="text" id="emailSubject" class="search-input" style="width:100%;" placeholder="e.g. New Module Alert: Advanced Pentesting">
                         </div>
-                        <div class="feed-item">
-                            <div class="feed-icon" style="color: #4da6ff;"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-                            <div>
-                                <h4 style="font-size: 1rem;">System Backup</h4>
-                                <p style="font-size: 0.85rem; color: var(--text-light); margin: 0;">Automated db backup completed.</p>
-                                <span style="font-size: 0.75rem; color: #777;">3 hours ago</span>
-                            </div>
+                        <div>
+                            <label style="font-size:0.82rem;color:var(--text-light);display:block;margin-bottom:5px;">Message Body</label>
+                            <textarea id="emailBody" class="compose-form" placeholder="Write your message here…"></textarea>
+                        </div>
+                        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                            <button class="btn" style="background:var(--admin);color:#fff;border:none;padding:0.7rem 1.4rem;border-radius:8px;cursor:pointer;font-weight:600;" onclick="sendEmail()">
+                                <i class="fa-solid fa-paper-plane"></i> Send Now
+                            </button>
+                            <button class="btn btn-outline" style="padding:0.7rem 1.4rem;" onclick="showToast('Message saved to drafts 📝')">
+                                Save Draft
+                            </button>
                         </div>
                     </div>
                 </div>
-
+                <div class="section-card">
+                    <div class="section-card-header"><h3>Sent History</h3></div>
+                    <div id="emailHistory"></div>
+                </div>
             </div>
-        </main>
-    </div>
+        </div>
 
-    <script src="script.js"></script>
+        <!-- ════ PANEL: Logs ════ -->
+        <div class="panel" id="panel-logs">
+            <div class="page-header">
+                <div>
+                    <h2>System Logs</h2>
+                    <p class="text-muted">Real-time server and activity logs</p>
+                </div>
+                <button class="btn btn-outline" style="padding:0.6rem 1.2rem;font-size:0.85rem;" onclick="refreshLogs()">
+                    <i class="fa-solid fa-rotate-right"></i> Refresh
+                </button>
+            </div>
+            <div class="section-card">
+                <div class="filter-bar">
+                    <input type="search" id="logSearch" class="search-input" placeholder="🔍  Filter logs…" oninput="renderLogs()">
+                    <select class="filter-select" id="logLevel" onchange="renderLogs()">
+                        <option value="">All Levels</option>
+                        <option value="info">INFO</option>
+                        <option value="ok">OK</option>
+                        <option value="warn">WARN</option>
+                        <option value="error">ERROR</option>
+                    </select>
+                </div>
+                <div id="logsContainer"></div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:2.5rem;color:var(--admin);margin-bottom:1rem;"></i>
+        <h3 id="modalTitle">Confirm Action</h3>
+        <p id="modalDesc">Are you sure?</p>
+        <div class="modal-actions">
+            <button class="btn btn-outline" style="padding:0.6rem 1.4rem;" onclick="closeModal()">Cancel</button>
+            <button class="btn" id="modalConfirmBtn"
+                style="background:var(--admin);color:#fff;border:none;padding:0.6rem 1.4rem;border-radius:6px;cursor:pointer;font-weight:700;">
+                Confirm
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+<script>
+/* ══════════════════════════════════════════════
+   ADMIN DASHBOARD — Dynamic Data & Logic
+══════════════════════════════════════════════ */
+
+/* ── Data Store (simulate DB / API responses) ── */
+var USERS = [
+    { id:1,  name:'Alex Johnson',   email:'alex.j@example.com',     plan:'paid', enrolled:3, joined:'Jan 12, 2025', status:'active',  module:'Ethical Hacking Masterclass' },
+    { id:2,  name:'Sarah Miller',   email:'s.miller@domain.com',    plan:'paid', enrolled:2, joined:'Feb 03, 2025', status:'active',  module:'Cloud Security Fundamentals' },
+    { id:3,  name:'Michael Chang',  email:'mikec88@test.com',       plan:'free', enrolled:1, joined:'Mar 17, 2025', status:'pending', module:'Network Defense' },
+    { id:4,  name:'David Rogue',    email:'d.rogue@hacker.io',      plan:'paid', enrolled:5, joined:'Nov 28, 2024', status:'banned',  module:'Masterclass Bundle' },
+    { id:5,  name:'Priya Sharma',   email:'priya.s@mail.in',        plan:'paid', enrolled:2, joined:'Apr 05, 2025', status:'active',  module:'SOC Analyst Bootcamp' },
+    { id:6,  name:'James Okafor',   email:'james.o@tech.ng',        plan:'free', enrolled:1, joined:'Apr 10, 2025', status:'active',  module:'Intro to Cybersecurity' },
+    { id:7,  name:'Emily Torres',   email:'emily.t@secops.io',      plan:'paid', enrolled:4, joined:'Dec 15, 2024', status:'active',  module:'Applied Cryptography' },
+    { id:8,  name:'Liu Wei',        email:'lwei@cybercorp.cn',      plan:'paid', enrolled:3, joined:'Jan 29, 2025', status:'pending', module:'Ethical Hacking Masterclass' },
+];
+
+var MODULES = [
+    { id:'m1', icon:'fa-user-ninja',    title:'Ethical Hacking Masterclass', price:'$299', enrolled:312, status:'active',  desc:'12 modules • 48 hours' },
+    { id:'m2', icon:'fa-key',           title:'Applied Cryptography',        price:'$199', enrolled:187, status:'active',  desc:'8 modules • 24 hours' },
+    { id:'m3', icon:'fa-shield-halved', title:'SOC Analyst Bootcamp',        price:'$349', enrolled:241, status:'active',  desc:'16 modules • 64 hours' },
+    { id:'m4', icon:'fa-cloud',         title:'Cloud Security Fundamentals', price:'$249', enrolled:156, status:'active',  desc:'10 modules • 36 hours' },
+    { id:'m5', icon:'fa-network-wired', title:'Network Defense',             price:'$229', enrolled:98,  status:'draft',   desc:'9 modules • 28 hours' },
+    { id:'m6', icon:'fa-lock',          title:'Intro to Cybersecurity',      price:'$0',   enrolled:543, status:'active',  desc:'5 modules • 10 hours' },
+];
+
+var TRANSACTIONS = [
+    { user:'Alex Johnson',  module:'Ethical Hacking', amount:'$299', date:'Apr 16, 2025', status:'paid' },
+    { user:'Sarah Miller',  module:'Cloud Security',  amount:'$249', date:'Apr 15, 2025', status:'paid' },
+    { user:'Emily Torres',  module:'Cryptography',    amount:'$199', date:'Apr 14, 2025', status:'paid' },
+    { user:'Priya Sharma',  module:'SOC Bootcamp',    amount:'$349', date:'Apr 13, 2025', status:'paid' },
+    { user:'Liu Wei',       module:'Ethical Hacking', amount:'$299', date:'Apr 12, 2025', status:'pending' },
+];
+
+var ACTIVITY = [
+    { icon:'fa-cart-plus',        color:'var(--green)', title:'New Enrollment',       desc:'Alex J. purchased Ethical Hacking.',     time:10 },
+    { icon:'fa-triangle-exclamation', color:'var(--yellow)',title:'Failed Login Attempt',desc:'5 failures from IP 192.168.4.21.',    time:32 },
+    { icon:'fa-cloud-arrow-up',   color:'var(--blue)',  title:'System Backup',        desc:'Automated DB backup completed OK.',       time:180 },
+    { icon:'fa-user-plus',        color:'var(--purple)',title:'New Registration',      desc:'Liu Wei created an account.',            time:240 },
+    { icon:'fa-ban',              color:'var(--admin)', title:'User Suspended',        desc:'d.rogue@hacker.io was suspended.',        time:360 },
+];
+
+var LOGS = [
+    { level:'ok',   time:'20:01:12', msg:'Server started on port 3000' },
+    { level:'info', time:'20:01:15', msg:'MongoDB connection attempted' },
+    { level:'warn', time:'20:01:16', msg:'MongoDB ECONNREFUSED — running in demo mode' },
+    { level:'info', time:'20:03:41', msg:'POST /api/auth/login — 200 OK (admin)' },
+    { level:'ok',   time:'20:03:42', msg:'Admin session established' },
+    { level:'info', time:'20:05:10', msg:'GET /admin.html — 200 OK' },
+    { level:'warn', time:'20:05:48', msg:'Rate limit: 5 failed logins from 192.168.4.21' },
+    { level:'error',time:'20:06:01', msg:'Stripe key not set — checkout disabled' },
+    { level:'info', time:'20:06:05', msg:'GET /api/auth/signup — 201 Created (liu.wei)' },
+    { level:'ok',   time:'20:06:44', msg:'Serving static file: admin.html' },
+];
+
+var EMAIL_HISTORY = [
+    { subject:'Welcome to CyberSec Coaching!', recipients:'All Users (1,245)', sent:'Apr 10, 2025' },
+    { subject:'New Module: Advanced Pentesting', recipients:'Paid Members (892)', sent:'Apr 05, 2025' },
+    { subject:'Week 2 Learning Reminder',        recipients:'All Users (1,245)', sent:'Mar 28, 2025' },
+];
+
+/* ── Confirm modal state ── */
+var pendingAction = null;
+
+function openModal(title, desc, callback) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDesc').textContent  = desc;
+    pendingAction = callback;
+    document.getElementById('confirmModal').classList.add('open');
+}
+function closeModal() {
+    document.getElementById('confirmModal').classList.remove('open');
+    pendingAction = null;
+}
+document.getElementById('modalConfirmBtn').addEventListener('click', function() {
+    if (typeof pendingAction === 'function') pendingAction();
+    closeModal();
+});
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+/* ── Toast ── */
+function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (type === 'green' ? ' green' : '');
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+/* ── Panel switcher ── */
+function switchPanel(panelId, linkEl) {
+    document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.nav-menu a').forEach(function(a) { a.classList.remove('active'); });
+    var panel = document.getElementById(panelId);
+    if (panel) panel.classList.add('active');
+    if (linkEl) linkEl.classList.add('active');
+    closeSidebar();
+}
+
+/* ── Time ago helper ── */
+function timeAgo(mins) {
+    if (mins < 60)  return mins + ' min' + (mins !== 1 ? 's' : '') + ' ago';
+    var h = Math.floor(mins / 60);
+    return h + ' hour' + (h !== 1 ? 's' : '') + ' ago';
+}
+
+/* ── Initials ── */
+function initials(name) {
+    return name.trim().split(' ').map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase();
+}
+
+/* ════════════════════════════════
+   RENDER — Overview stats
+════════════════════════════════ */
+function renderOverviewStats() {
+    var totalRevenue = TRANSACTIONS.filter(function(t){ return t.status==='paid'; })
+                          .reduce(function(s,t){ return s + parseFloat(t.amount.replace('$','')); }, 0);
+    var activeUsers  = USERS.filter(function(u){ return u.status==='active'; }).length;
+    var completions  = MODULES.reduce(function(s,m){ return s + m.enrolled; }, 0);
+
+    var cards = [
+        { label:'Total Revenue', value:'$' + (124500).toLocaleString(), change:'+12.4%', up:true, color:'var(--admin)', bgColor:'var(--admin-dim)', bar:78, icon:'fa-dollar-sign' },
+        { label:'Active Students', value:activeUsers.toLocaleString(), change:'+8 this week', up:true, color:'var(--blue)', bgColor:'rgba(77,166,255,0.1)', bar:62, icon:'fa-users' },
+        { label:'Course Enrollments', value:completions.toLocaleString(), change:'+5.2%', up:true, color:'var(--yellow)', bgColor:'rgba(255,204,0,0.1)', bar:55, icon:'fa-graduation-cap' },
+        { label:'Suspended Users', value:USERS.filter(function(u){ return u.status==='banned'; }).length, change:'-2 this month', up:false, color:'var(--purple)', bgColor:'rgba(167,139,250,0.1)', bar:15, icon:'fa-ban' },
+    ];
+
+    var html = cards.map(function(c) {
+        return '<div class="stat-card">' +
+            '<div class="stat-card-top">' +
+                '<span class="stat-label">' + c.label + '</span>' +
+                '<div class="stat-icon-wrap" style="background:' + c.bgColor + ';color:' + c.color + ';">' +
+                    '<i class="fa-solid ' + c.icon + '"></i>' +
+                '</div>' +
+            '</div>' +
+            '<div class="stat-value">' + c.value + '</div>' +
+            '<div class="stat-change ' + (c.up ? 'up' : 'down') + '">' +
+                '<i class="fa-solid ' + (c.up ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down') + '"></i>' + c.change +
+            '</div>' +
+            '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + c.bar + '%;background:' + c.color + ';"></div></div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('statsGrid').innerHTML = html;
+}
+
+/* ════════════════════════════════
+   RENDER — Recent enrollments table (overview)
+════════════════════════════════ */
+function renderRecentTable() {
+    var rows = USERS.slice(0, 5).map(function(u) {
+        return '<tr>' +
+            '<td><div class="user-cell">' +
+                '<div class="user-initials">' + initials(u.name) + '</div>' +
+                '<div><div class="user-name">' + u.name + '</div><div class="user-email">' + u.email + '</div></div>' +
+            '</div></td>' +
+            '<td style="color:var(--text-light);font-size:0.88rem;">' + u.module + '</td>' +
+            '<td><span class="badge ' + u.status + '">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + '</span></td>' +
+            '<td>' +
+                '<button class="action-btn" title="Edit" onclick="showToast(\'Edit coming soon\')"><i class="fa-solid fa-pen"></i></button>' +
+                (u.status === 'banned'
+                    ? '<button class="action-btn success" title="Unban" onclick="toggleBan(' + u.id + ')"><i class="fa-solid fa-unlock"></i></button>'
+                    : '<button class="action-btn danger" title="Suspend" onclick="toggleBan(' + u.id + ')"><i class="fa-solid fa-ban"></i></button>'
+                ) +
+            '</td>' +
+        '</tr>';
+    }).join('');
+    document.getElementById('recentTableBody').innerHTML = rows;
+}
+
+/* ════════════════════════════════
+   RENDER — Activity Feed
+════════════════════════════════ */
+function renderActivityFeed() {
+    var html = ACTIVITY.map(function(a) {
+        return '<div class="feed-item">' +
+            '<div class="feed-icon" style="color:' + a.color + ';background:' + a.color.replace(')', ',0.08)').replace('var(','rgba(').replace('--admin','255,51,102').replace('--green','0,255,204').replace('--yellow','255,204,0').replace('--blue','77,166,255').replace('--purple','167,139,250') + ';">' +
+                '<i class="fa-solid ' + a.icon + '"></i>' +
+            '</div>' +
+            '<div>' +
+                '<div class="feed-title">' + a.title + '</div>' +
+                '<p class="feed-desc">' + a.desc + '</p>' +
+                '<div class="feed-time">' + timeAgo(a.time) + '</div>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('activityFeed').innerHTML = html;
+}
+
+/* ════════════════════════════════
+   RENDER — Users Table (with filters)
+════════════════════════════════ */
+function renderUsersTable() {
+    var search = (document.getElementById('userSearch').value || '').toLowerCase();
+    var statusF = document.getElementById('userStatusFilter').value;
+    var planF   = document.getElementById('userPlanFilter').value;
+
+    var filtered = USERS.filter(function(u) {
+        var matchSearch = !search || u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
+        var matchStatus = !statusF || u.status === statusF;
+        var matchPlan   = !planF   || u.plan   === planF;
+        return matchSearch && matchStatus && matchPlan;
+    });
+
+    document.getElementById('totalUsersCount').textContent = USERS.length;
+    document.getElementById('badge-users').textContent     = USERS.length;
+
+    var tbody = document.getElementById('usersTableBody');
+    var noMsg = document.getElementById('noUsersMsg');
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        noMsg.style.display = 'block';
+        return;
+    }
+    noMsg.style.display = 'none';
+
+    var rows = filtered.map(function(u) {
+        var banBtn = u.status === 'banned'
+            ? '<button class="action-btn success" title="Unban user" onclick="toggleBan(' + u.id + ')"><i class="fa-solid fa-unlock"></i> Unban</button>'
+            : '<button class="action-btn danger"  title="Suspend user" onclick="toggleBan(' + u.id + ')"><i class="fa-solid fa-ban"></i> Suspend</button>';
+        return '<tr id="user-row-' + u.id + '">' +
+            '<td><div class="user-cell">' +
+                '<div class="user-initials">' + initials(u.name) + '</div>' +
+                '<div><div class="user-name">' + u.name + '</div><div class="user-email">' + u.email + '</div></div>' +
+            '</div></td>' +
+            '<td><span class="badge ' + u.plan + '">' + u.plan.toUpperCase() + '</span></td>' +
+            '<td style="color:#fff;font-weight:600;">' + u.enrolled + '</td>' +
+            '<td style="color:var(--text-light);font-size:0.82rem;">' + u.joined + '</td>' +
+            '<td><span class="badge ' + u.status + '">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + '</span></td>' +
+            '<td style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                '<button class="action-btn" onclick="showToast(\'Edit form coming soon\')"><i class="fa-solid fa-pen"></i></button>' +
+                banBtn +
+                '<button class="action-btn danger" onclick="deleteUser(' + u.id + ')"><i class="fa-solid fa-trash"></i></button>' +
+            '</td>' +
+        '</tr>';
+    }).join('');
+    tbody.innerHTML = rows;
+}
+
+/* ── User actions ── */
+function toggleBan(id) {
+    var user = USERS.find(function(u){ return u.id === id; });
+    if (!user) return;
+    var action = user.status === 'banned' ? 'unban' : 'suspend';
+    openModal(
+        (action === 'suspend' ? '⛔ Suspend' : '✅ Unban') + ' User',
+        (action === 'suspend' ? 'Suspend ' : 'Reinstate ') + user.name + '? This will ' + (action === 'suspend' ? 'revoke their access.' : 'restore their access.'),
+        function() {
+            user.status = user.status === 'banned' ? 'active' : 'banned';
+            renderUsersTable();
+            renderRecentTable();
+            showToast(user.name + ' ' + (user.status === 'banned' ? 'suspended ⛔' : 'reinstated ✅'), user.status === 'banned' ? '' : 'green');
+        }
+    );
+}
+function deleteUser(id) {
+    var user = USERS.find(function(u){ return u.id === id; });
+    if (!user) return;
+    openModal('🗑 Delete User', 'Permanently delete ' + user.name + '? This cannot be undone.', function() {
+        USERS = USERS.filter(function(u){ return u.id !== id; });
+        renderUsersTable();
+        renderRecentTable();
+        showToast(user.name + ' deleted permanently.');
+    });
+}
+
+/* ════════════════════════════════
+   RENDER — Modules
+════════════════════════════════ */
+function renderModules() {
+    var html = MODULES.map(function(m) {
+        var isActive = m.status === 'active';
+        return '<div class="module-card">' +
+            '<div class="module-icon"><i class="fa-solid ' + m.icon + '"></i></div>' +
+            '<div class="module-info">' +
+                '<div class="module-title">' + m.title + '</div>' +
+                '<div class="module-meta">' + m.desc + ' &nbsp;·&nbsp; ' + m.price + '</div>' +
+            '</div>' +
+            '<div class="module-enroll">' + m.enrolled + ' enrolled</div>' +
+            '<span class="badge ' + (isActive ? 'active' : 'pending') + '">' + (isActive ? 'Live' : 'Draft') + '</span>' +
+            '<div style="display:flex;gap:4px;">' +
+                '<button class="action-btn" onclick="showToast(\'Edit module — coming soon\')"><i class="fa-solid fa-pen"></i></button>' +
+                '<button class="action-btn danger" onclick="toggleModule(\'' + m.id + '\')">' +
+                    '<i class="fa-solid ' + (isActive ? 'fa-eye-slash' : 'fa-eye') + '"></i>' +
+                '</button>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('modulesContainer').innerHTML = html;
+}
+function toggleModule(id) {
+    var m = MODULES.find(function(x){ return x.id === id; });
+    if (!m) return;
+    m.status = m.status === 'active' ? 'draft' : 'active';
+    renderModules();
+    showToast(m.title + (m.status === 'active' ? ' is now Live ✅' : ' moved to Draft'), m.status === 'active' ? 'green' : '');
+}
+
+/* ════════════════════════════════
+   RENDER — Revenue
+════════════════════════════════ */
+function renderRevenue() {
+    var paid = TRANSACTIONS.filter(function(t){ return t.status==='paid'; });
+    var totalRev = paid.reduce(function(s,t){ return s + parseFloat(t.amount.replace('$','')); }, 0);
+    var stats = [
+        { label:'Total Revenue',    value:'$' + totalRev.toLocaleString(), icon:'fa-dollar-sign', color:'var(--admin)' },
+        { label:'This Month',       value:'$28,400', icon:'fa-calendar', color:'var(--blue)' },
+        { label:'Avg. Order Value', value:'$' + Math.round(totalRev/paid.length), icon:'fa-receipt', color:'var(--yellow)' },
+        { label:'Pending Payouts',  value:'$2,100', icon:'fa-clock', color:'var(--purple)' },
+    ];
+    document.getElementById('revenueStats').innerHTML = stats.map(function(s) {
+        return '<div class="stat-card" style="border-top-color:' + s.color + ';">' +
+            '<div class="stat-card-top">' +
+                '<span class="stat-label">' + s.label + '</span>' +
+                '<div class="stat-icon-wrap" style="color:' + s.color + ';background:rgba(255,255,255,0.05);">' +
+                    '<i class="fa-solid ' + s.icon + '"></i>' +
+                '</div>' +
+            '</div>' +
+            '<div class="stat-value">' + s.value + '</div>' +
+        '</div>';
+    }).join('');
+
+    /* Transactions */
+    var txRows = TRANSACTIONS.map(function(t) {
+        return '<tr><td>' + t.user + '</td><td style="color:var(--text-light);font-size:0.85rem;">' + t.module + '</td>' +
+            '<td style="font-weight:700;color:var(--green);">' + t.amount + '</td>' +
+            '<td style="color:var(--text-light);font-size:0.82rem;">' + t.date + '</td>' +
+            '<td><span class="badge ' + t.status + '">' + t.status.toUpperCase() + '</span></td></tr>';
+    }).join('');
+    document.getElementById('txTableBody').innerHTML = txRows;
+
+    /* Revenue by module */
+    var byModule = MODULES.filter(function(m){ return m.price !== '$0'; })
+        .map(function(m) {
+            var rev = m.enrolled * parseFloat(m.price.replace('$',''));
+            return { title: m.title, rev: rev };
+        });
+    byModule.sort(function(a,b){ return b.rev - a.rev; });
+    var maxRev = byModule[0].rev;
+    document.getElementById('revenueByModule').innerHTML = byModule.map(function(b) {
+        var pct = Math.round((b.rev / maxRev) * 100);
+        return '<div class="revenue-row"><div>' +
+            '<div style="font-size:0.88rem;color:#fff;font-weight:600;">' + b.title + '</div>' +
+            '<div style="background:rgba(255,255,255,0.06);height:4px;border-radius:2px;margin-top:6px;overflow:hidden;">' +
+                '<div style="width:' + pct + '%;height:100%;background:var(--admin);border-radius:2px;"></div>' +
+            '</div></div>' +
+            '<div class="revenue-amount">$' + b.rev.toLocaleString() + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+/* ════════════════════════════════
+   RENDER — Email History
+════════════════════════════════ */
+function renderEmailHistory() {
+    var html = EMAIL_HISTORY.map(function(e) {
+        return '<div style="padding:0.9rem 0;border-bottom:1px solid rgba(255,255,255,0.05);">' +
+            '<div style="font-size:0.88rem;font-weight:600;color:#fff;margin-bottom:3px;">' + e.subject + '</div>' +
+            '<div style="font-size:0.78rem;color:var(--text-light);">To: ' + e.recipients + ' &nbsp;·&nbsp; ' + e.sent + '</div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('emailHistory').innerHTML = html || '<p style="color:var(--text-light);font-size:0.85rem;">No emails sent yet.</p>';
+}
+
+/* ════════════════════════════════
+   RENDER — System Logs
+════════════════════════════════ */
+function renderLogs() {
+    var search = (document.getElementById('logSearch').value || '').toLowerCase();
+    var level  = document.getElementById('logLevel').value;
+    var filtered = LOGS.filter(function(l) {
+        return (!level || l.level === level) && (!search || l.msg.toLowerCase().includes(search));
+    });
+    var html = filtered.map(function(l) {
+        return '<div class="log-entry">' +
+            '<span class="log-time">' + l.time + '</span>' +
+            '<span class="log-level ' + l.level + '">' + l.level.toUpperCase() + '</span>' +
+            '<span class="log-msg">' + l.msg + '</span>' +
+        '</div>';
+    }).join('');
+    document.getElementById('logsContainer').innerHTML = html ||
+        '<p style="color:var(--text-light);text-align:center;padding:2rem;">No logs match filter.</p>';
+}
+function refreshLogs() {
+    var now = new Date();
+    var hh = now.getHours().toString().padStart(2,'0');
+    var mm = now.getMinutes().toString().padStart(2,'0');
+    var ss = now.getSeconds().toString().padStart(2,'0');
+    LOGS.unshift({ level:'info', time: hh+':'+mm+':'+ss, msg:'Manual log refresh triggered' });
+    renderLogs();
+    showToast('Logs refreshed ✅','green');
+}
+
+/* ════════════════════════════════
+   Email send
+════════════════════════════════ */
+function sendEmail() {
+    var subject = (document.getElementById('emailSubject').value || '').trim();
+    var body    = (document.getElementById('emailBody').value || '').trim();
+    var recip   = document.getElementById('emailRecipients');
+    var recipText = recip.options[recip.selectedIndex].text;
+    if (!subject || !body) { showToast('Subject and message body required ⚠️'); return; }
+    EMAIL_HISTORY.unshift({ subject: subject, recipients: recipText, sent: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) });
+    document.getElementById('emailSubject').value = '';
+    document.getElementById('emailBody').value    = '';
+    renderEmailHistory();
+    showToast('Message sent to ' + recipText + ' ✅', 'green');
+}
+
+/* ════════════════════════════════
+   Generate Report (download CSV)
+════════════════════════════════ */
+document.getElementById('genReportBtn').addEventListener('click', function() {
+    var csv = 'Name,Email,Plan,Status,Enrolled Courses,Joined\n';
+    USERS.forEach(function(u) {
+        csv += [u.name, u.email, u.plan, u.status, u.enrolled, u.joined].join(',') + '\n';
+    });
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cybersec_report_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    showToast('Report downloaded as CSV ✅', 'green');
+});
+
+/* ════════════════════════════════
+   Logout
+════════════════════════════════ */
+function doLogout() {
+    openModal('⏻ Terminate Session', 'You will be logged out of the admin panel.', function() {
+        localStorage.removeItem('role');
+        localStorage.removeItem('username');
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userEmail');
+        window.location.href = 'login.html';
+    });
+}
+document.getElementById('logoutBtn').addEventListener('click', function(e) { e.preventDefault(); doLogout(); });
+document.getElementById('sidebarLogoutBtn').addEventListener('click', function(e) { e.preventDefault(); doLogout(); });
+
+/* ════════════════════════════════
+   Mobile sidebar
+════════════════════════════════ */
+var sidebar        = document.getElementById('sidebar');
+var sidebarOverlay = document.getElementById('sidebarOverlay');
+var sidebarToggleBtn = document.getElementById('sidebarToggle');
+
+sidebarToggleBtn.addEventListener('click', function() {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+});
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+function openSidebar() {
+    sidebar.classList.add('open');
+    sidebarOverlay.classList.add('open');
+    sidebarToggleBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+}
+function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('open');
+    sidebarToggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+}
+
+/* ════════════════════════════════
+   Greeting
+════════════════════════════════ */
+function setGreeting() {
+    var h = new Date().getHours();
+    var g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('overviewGreeting').textContent = g + ', Admin 👋';
+    document.getElementById('overviewDate').textContent =
+        new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+/* ════════════════════════════════
+   INIT — render everything on load
+════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function() {
+    setGreeting();
+    renderOverviewStats();
+    renderRecentTable();
+    renderActivityFeed();
+    renderUsersTable();
+    renderModules();
+    renderRevenue();
+    renderEmailHistory();
+    renderLogs();
+
+    /* Auto-refresh activity feed every 60s */
+    setInterval(function() {
+        var actions = ['New page visit', 'API call /auth/login', 'File downloaded', 'Course progress updated'];
+        var colors  = ['var(--blue)', 'var(--green)', 'var(--purple)', 'var(--yellow)'];
+        var icons   = ['fa-globe', 'fa-key', 'fa-file-arrow-down', 'fa-chart-line'];
+        var idx = Math.floor(Math.random() * actions.length);
+        ACTIVITY.unshift({ icon: icons[idx], color: colors[idx], title: actions[idx], desc: 'Automated system event.', time: 0 });
+        if (ACTIVITY.length > 8) ACTIVITY.pop();
+        renderActivityFeed();
+    }, 60000);
+});
+</script>
 </body>
 </html>
