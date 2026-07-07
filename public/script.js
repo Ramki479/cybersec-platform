@@ -157,6 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const { url } = await response.json();
             // Redirect to Stripe Checkout
+            if (!url) {
+                throw new Error("No checkout URL returned from server");
+            }
             window.location.href = url;
         } catch (err) {
             console.error('Payment Error:', err);
