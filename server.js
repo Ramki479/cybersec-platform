@@ -169,6 +169,43 @@ app.post('/api/auth/signup', async (req, res) => {
     }
 });
 
+
+// 4. Catalog Products Endpoint (public product info)
+app.get('/api/catalog/products', (req, res) => {
+    const products = [
+        {
+            slug: 'cybersec-platform',
+            name: 'Cybersecurity Professional Training',
+            description: 'Comprehensive cybersecurity training covering ethical hacking, penetration testing, network defense, cloud security, and security fundamentals. Hands-on labs, expert mentorship, and career support.',
+            url: '/',
+            isExternal: false,
+            badge: 'active',
+            tags: ['Ethical Hacking', 'Penetration Testing', 'Network Security', 'Cloud Security', 'Cryptography', 'Threat Hunting'],
+            stats: [
+                { label: 'Modules', value: '14' },
+                { label: 'Students', value: '10k+' },
+                { label: 'Placement', value: '95%' }
+            ]
+        },
+        {
+            slug: 'cissp-edge',
+            name: 'CISSP Certification Prep',
+            description: 'Complete CISSP exam preparation with adaptive testing, AI mentor, spaced repetition flashcards, and analytics across all 8 CISSP domains. Achieve your CISSP certification with confidence.',
+            url: 'https://github.com/Ramki479/CISSPEdge',
+            isExternal: true,
+            badge: 'partner',
+            tags: ['CISSP', 'Security Management', 'Certification', 'AI-Powered'],
+            stats: [
+                { label: 'Questions', value: '1000+' },
+                { label: 'Domains', value: '8' },
+                { label: 'AI Mentor', value: '✓' },
+                { label: 'Adaptive Testing', value: '✓' }
+            ]
+        }
+    ];
+    res.json(products);
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });

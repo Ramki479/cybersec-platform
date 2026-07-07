@@ -18,6 +18,11 @@
   to = "/.netlify/functions/create-checkout-session"
   status = 200
 
+[[redirects]]
+  from = "/api/catalog/products"
+  to = "/.netlify/functions/catalog-products"
+  status = 200
+
 # Catch-all redirect to index.html for SPA routing (if needed)
 [[redirects]]
   from = "/*"
